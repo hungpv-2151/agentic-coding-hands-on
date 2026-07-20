@@ -1,0 +1,53 @@
+# Project Changelog
+
+All notable changes to this project are recorded here, most recent first.
+
+## 2026-07-20
+
+### feat: SAA 2025 login page with Supabase auth
+
+Branch: `feat/login-page-supabase`
+
+**Shipped:**
+
+- Pixel-faithful `/login` screen (SAA 2025 design) with VN/EN copy driven by a lightweight
+  dictionary (`lib/i18n/login-dictionary.ts`) and a `NEXT_LOCALE` cookie — no i18n framework.
+- Google OAuth sign-in via Supabase (`@supabase/ssr`): `signInWithGoogle` server action →
+  `app/auth/callback/route.ts` exchanges the code for a session → redirect to `/todo`.
+- Dev-only email/password fallback (`signInWithEmail`) so the full
+  login → session → redirect → logout loop is testable locally without Google credentials. Hidden
+  from the UI outside development and rejected server-side in production.
+- Minimal protected `/todo` page: shows the signed-in user's email and a logout button; re-checks
+  the session server-side independent of the route guard (defense in depth).
+- `proxy.ts` (Next.js 16 renamed `middleware.ts` → `proxy.ts`) refreshes the Supabase session
+  cookie on every request and redirects unauthenticated users off `/todo`, authenticated users off
+  `/login`.
+- Supabase local config (`supabase/config.toml` `[auth.external.google]`) and `.env.example`
+  documenting the required `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
+  `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
+
+**Post-review security hardening** (adversarial review, see
+`plans/reports/reviewer-260720-1823-login.md`):
+
+- **Open-redirect fix (CWE-601):** `app/auth/callback/route.ts` now validates the `next` query
+  param — must start with a single `/` and not match `/[/\\]` — before redirecting, closing an
+  authority-confusion payload (e.g. `next="@evil.com"`) that could send users off-origin after a
+  valid OAuth code exchange.
+- **Prod-gated dev action:** `signInWithEmail` (`app/login/actions.ts`) now returns an error
+  immediately when `NODE_ENV === "production"`, instead of relying solely on the UI hiding the
+  form. Server Actions are directly invokable regardless of what renders, so the gate had to move
+  server-side.
+- Fixed a login/signup fall-through bug where a failed `signInWithPassword` call unconditionally
+  attempted `signUp`, which could redirect on signup calls that returned no session; the action now
+  only redirects when a session actually comes back.
+- Route matching in `proxy.ts` made segment-safe (`pathname === r || pathname.startsWith(r + "/")`)
+  so future sibling routes (e.g. `/todoist`) aren't misclassified as protected/auth routes.
+- Corrected a misleading comment in `proxy.ts` (guard fails *closed* for protected routes, not
+  "open" as previously commented) and added `console.error` logging when `getUser()` fails.
+
+**Verification:** `npm run build`, `tsc --noEmit`, and `eslint` all clean; manual UI/Playwright
+smoke test passed (VN/EN switching, protected-route redirect, dev sign-in form). See
+`plans/reports/tester-260720-1823-login.md` and `plans/reports/reviewer-260720-1823-login.md`.
+
+**Known limitations:** real Google OAuth and real Supabase session flows were not exercised
+end-to-end in review (no live Supabase instance / OAuth credentials in the test environment).
