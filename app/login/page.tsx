@@ -3,13 +3,12 @@ import { LoginHeader } from "./components/login-header";
 import { LoginHero } from "./components/login-hero";
 import { LoginFooter } from "./components/login-footer";
 import { GoogleSignIn } from "./google-signin";
-import { DevEmailSignIn } from "./dev-email-signin";
 import { getLoginMessages } from "@/lib/i18n/login-dictionary";
 
 /**
- * SAA 2025 Login screen. Strings resolve from the NEXT_LOCALE cookie (VN/EN),
- * the Google button is wired to Supabase OAuth, and a dev-only email fallback
- * is shown outside production.
+ * SAA 2025 Login screen. Strings resolve from the NEXT_LOCALE cookie (VN/EN)
+ * and the Google button is wired to Supabase OAuth. Google is the only
+ * sign-in method.
  */
 export default async function LoginPage({
   searchParams,
@@ -50,7 +49,6 @@ export default async function LoginPage({
       <LoginHeader locale={locale} />
       <LoginHero title={t.title} subtitle={t.subtitle} tagline={t.tagline}>
         <GoogleSignIn label={t.loginWithGoogle} error={authError} />
-        {process.env.NODE_ENV !== "production" && <DevEmailSignIn />}
       </LoginHero>
       <LoginFooter text={t.copyright} />
     </div>

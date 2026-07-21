@@ -195,9 +195,8 @@ web3 = 30
 
 [auth.email]
 # Allow/disallow new user signups via email to your project.
-# LOCAL-DEV ONLY: enabled for the email/password fallback (app/login/actions.ts).
-# The design ships Google-only — do NOT push this value to a hosted/prod project.
-enable_signup = true
+# Disabled — the app is Google-only (no email/password sign-in).
+enable_signup = false
 # If enabled, a user will be required to confirm any email change on both the old, and new email
 # addresses. If disabled, only the new email is required to confirm.
 double_confirm_changes = true
