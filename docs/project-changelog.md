@@ -4,6 +4,17 @@ All notable changes to this project are recorded here, most recent first.
 
 ## 2026-07-21
 
+### fix: language dropdown flags + z-index stacking
+
+Branch: `feat/login-page-supabase`
+
+- `app/login/components/language-selector.tsx` now shows a flag icon for both locale options
+  (VN and EN) on the trigger and in the dropdown, matching the MoMorph design — EN previously
+  rendered as text only (`public/login/en-flag.svg` added).
+- `app/login/components/login-header.tsx` header raised from `z-10` to `z-30` so the dropdown
+  (absolutely positioned inside the header's stacking context) paints above the hero `<main>`
+  (`z-10`) instead of underneath it; the dropdown was previously unclickable.
+
 ### refactor: remove dev email/password login, Google-only auth
 
 Branch: `feat/login-page-supabase`

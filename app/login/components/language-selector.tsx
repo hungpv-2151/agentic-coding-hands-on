@@ -9,6 +9,11 @@ const LOCALE_LABEL: Record<Locale, string> = {
   en: "EN",
 };
 
+const LOCALE_FLAG: Record<Locale, string> = {
+  vi: "/login/vn-flag.svg",
+  en: "/login/en-flag.svg",
+};
+
 const LOCALE_OPTIONS: Locale[] = ["vi", "en"];
 
 interface LanguageSelectorProps {
@@ -20,7 +25,7 @@ interface LanguageSelectorProps {
 
 /**
  * Header language switcher: flag + code + chevron, opens a VN/EN dropdown on click.
- * Only VN has a flag asset from the design (no invented EN flag) — EN renders as a text option.
+ * Both locales show a flag (VN + EN Union Jack); the selected row is highlighted.
  */
 export function LanguageSelector({ locale, onChange = () => {} }: LanguageSelectorProps) {
   const [open, setOpen] = useState(false);
@@ -46,14 +51,8 @@ export function LanguageSelector({ locale, onChange = () => {} }: LanguageSelect
         className="flex items-center gap-0.5 rounded px-4 py-4 text-white transition-colors duration-200 hover:bg-white/10"
       >
         <span className="flex items-center gap-1">
-          {locale === "vi" ? (
-            // eslint-disable-next-line @next/next/no-img-element -- small static vector icon
-            <img src="/login/vn-flag.svg" alt="" width={24} height={24} />
-          ) : (
-            <span className="flex h-6 w-6 items-center justify-center text-xs font-bold">
-              EN
-            </span>
-          )}
+          {/* eslint-disable-next-line @next/next/no-img-element -- small static vector icon */}
+          <img src={LOCALE_FLAG[locale]} alt="" width={24} height={24} />
           <span className="text-base font-bold leading-6 tracking-[0.15px]">
             {LOCALE_LABEL[locale]}
           </span>
@@ -81,10 +80,12 @@ export function LanguageSelector({ locale, onChange = () => {} }: LanguageSelect
                   onChange(option);
                   setOpen(false);
                 }}
-                className={`flex w-full cursor-pointer items-center px-4 py-2 text-left text-sm font-bold text-white transition-colors duration-200 hover:bg-white/10 ${
-                  option === locale ? "bg-white/5" : ""
+                className={`flex w-full cursor-pointer items-center gap-2 px-4 py-3 text-left text-base font-bold text-white transition-colors duration-200 hover:bg-white/10 ${
+                  option === locale ? "bg-white/10" : ""
                 }`}
               >
+                {/* eslint-disable-next-line @next/next/no-img-element -- small static vector icon */}
+                <img src={LOCALE_FLAG[option]} alt="" width={24} height={24} />
                 {LOCALE_LABEL[option]}
               </button>
             </li>
