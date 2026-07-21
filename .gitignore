@@ -84,3 +84,6 @@ DerivedData/
 ios/Pods/
 android/.gradle/
 android/build/
+
+# Playwright MCP test artifacts
+.playwright-mcp/
