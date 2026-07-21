@@ -2,6 +2,23 @@
 
 All notable changes to this project are recorded here, most recent first.
 
+## 2026-07-21
+
+### refactor: remove dev email/password login, Google-only auth
+
+Branch: `feat/login-page-supabase`
+
+- Deleted `app/login/dev-email-signin.tsx` and removed `signInWithEmail` / `EmailSignInState`
+  from `app/login/actions.ts` — only `signInWithGoogle` and `setLocale` remain.
+- Removed the dev form usage from `app/login/page.tsx`; Google is now the sole sign-in method,
+  in both UI and code.
+- `supabase/config.toml` → `[auth.email] enable_signup` reverted to `false` (was `true` to support
+  the dev fallback's transparent sign-up-then-sign-in). `skip_nonce_check = true` stays under
+  `[auth.external.google]` — still required for local Google sign-in.
+- Docs updated: `docs/features/login.md` (auth methods, local run steps) and
+  `docs/system-architecture.md` (component table, removed the now-stale "Server Action security
+  note" about `signInWithEmail`'s prod gate).
+
 ## 2026-07-20
 
 ### feat: SAA 2025 login page with Supabase auth

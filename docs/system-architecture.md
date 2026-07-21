@@ -20,7 +20,7 @@ assets and `/auth/callback`.
 | Browser client | `utils/supabase/client.ts` | `createBrowserClient` for Client Components. |
 | Server client | `utils/supabase/server.ts` | `createServerClient` for Server Components / Server Actions / Route Handlers, backed by `await cookies()` (Next 16 async API). |
 | OAuth callback | `app/auth/callback/route.ts` | Exchanges Google's `code` for a session via `exchangeCodeForSession`, then redirects to `next` (validated, defaults to `/todo`). |
-| Server actions | `app/login/actions.ts` | `signInWithGoogle` (starts OAuth), `signInWithEmail` (dev-only fallback), `setLocale` (writes `NEXT_LOCALE` cookie). |
+| Server actions | `app/login/actions.ts` | `signInWithGoogle` (starts OAuth, the only sign-in method), `setLocale` (writes `NEXT_LOCALE` cookie). |
 | Protected page | `app/todo/page.tsx` + `app/todo/actions.ts` | Re-checks `auth.getUser()` server-side (defense in depth beyond `proxy.ts`) and exposes `logout`. |
 | i18n | `lib/i18n/login-dictionary.ts` | VN/EN string dictionary keyed by the `NEXT_LOCALE` cookie; `getLocale()` / `getLoginMessages()`. |
 
@@ -120,15 +120,6 @@ sequenceDiagram
   unvalidated.
 - `?error=` from Supabase (user cancelled, provider error) redirects to `/login?error=oauth`.
 
-## Server Action security note
-
-Server Actions are directly invokable regardless of what the UI conditionally renders — a Proxy
-matcher excluding a path does **not** exclude Server Function calls. `signInWithEmail` (the dev
-email/password fallback) therefore gates itself server-side (`NODE_ENV === "production"` returns
-an error immediately), rather than relying solely on `app/login/page.tsx` hiding the form outside
-production. Always verify auth/authorization inside the action itself, not just at the UI or proxy
-layer.
-
 ## i18n (VN/EN)
 
 - No i18n framework — a small dictionary (`lib/i18n/login-dictionary.ts`) keyed by `Locale = "vi" | "en"`.
@@ -142,5 +133,5 @@ layer.
 
 ## Related docs
 
-- `docs/features/login.md` — routes, env vars, local setup, Google-only vs dev-fallback design.
+- `docs/features/login.md` — routes, env vars, local setup, Google-only auth design.
 - `docs/project-changelog.md` — dated changelog entries for this feature.
