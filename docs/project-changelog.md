@@ -4,6 +4,39 @@ All notable changes to this project are recorded here, most recent first.
 
 ## 2026-07-21
 
+### feat: pre-launch countdown gate
+
+Branch: `main` (pending commit)
+
+- New `/prelaunch` route: a countdown screen gated the same way as `/todo` (requires a signed-in
+  session). Client component `app/prelaunch/countdown.tsx` renders LED-style DAYS/HOURS/MINUTES
+  tiles (2-digit zero-padded, days never truncate), ticks every second, and auto-redirects to
+  `/todo` once the configured instant passes.
+- `lib/launch.ts` adds a pure `getLaunchStatus()` helper (`"unset" | "before" | "after"`) reading
+  the single env var `NEXT_PUBLIC_LAUNCH_AT` (an absolute ISO-8601 instant) — shared by `proxy.ts`
+  (server-side gating) and `app/prelaunch/page.tsx` (rendering decision).
+- `proxy.ts` extended beyond its existing auth gating to add a launch gate:
+  - Signed-out → only `/login` is reachable; every other route 307s to `/login` (this replaces the
+    prior `/todo`-only protected-route allowlist with default-deny for all routes but `/login`).
+  - Signed-in + before launch (or `NEXT_PUBLIC_LAUNCH_AT` unset/unparseable) → confined to
+    `/prelaunch`; all other routes 307 to `/prelaunch`. On `"unset"`, `/prelaunch` itself renders a
+    plain 403 fallback (no bespoke design exists for that state yet).
+  - Signed-in + after launch → `/prelaunch` and `/login` bounce to `/todo`; the rest of the app
+    resumes normal (pre-existing) auth-gate behavior.
+- `.env.example` documents `NEXT_PUBLIC_LAUNCH_AT` with an example UTC+7 instant.
+- VN/EN copy via a new `lib/i18n/prelaunch-dictionary.ts`, following the existing
+  `login-dictionary.ts` pattern (no i18n framework, `NEXT_LOCALE` cookie).
+
+**Impact:** behavior change to every route, not just `/todo` — `proxy.ts`'s signed-out gate went
+from an allowlist of protected routes to default-deny (only `/login` reachable while signed out).
+Existing `/todo` and `/login` auth-redirect behavior is unchanged once the launch gate resolves to
+`"after"`.
+
+**Verification:** `tsc --noEmit`, `eslint`, and `next build` all clean; signed-out gate verified at
+runtime; code review found no Critical/High findings; a hydration-mismatch risk in the countdown
+digits (server-seeded vs. client-seeded clock) was found and fixed with a targeted
+`suppressHydrationWarning` plus an immediate mount-time correction tick.
+
 ### fix: language dropdown flags + z-index stacking
 
 Branch: `feat/login-page-supabase`
