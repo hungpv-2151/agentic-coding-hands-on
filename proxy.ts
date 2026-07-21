@@ -1,10 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { LAUNCH_PATH, POST_LAUNCH_PATH, getLaunchStatus } from "@/lib/launch";
 
 // Next.js 16 renamed `middleware` → `proxy`. This runs on the Node.js runtime.
-// It refreshes the Supabase session on every navigation and gates auth routes.
+// It refreshes the Supabase session on every navigation and enforces the
+// pre-launch gate: before the event starts, signed-in users are confined to
+// the countdown page; once it starts, the countdown is retired.
 
-const PROTECTED_ROUTES = ["/todo"];
 const AUTH_ROUTES = ["/login"];
 
 export async function proxy(request: NextRequest) {
@@ -46,17 +48,32 @@ export async function proxy(request: NextRequest) {
   }
 
   const { pathname } = request.nextUrl;
-  const isProtected = matchesRoute(pathname, PROTECTED_ROUTES);
   const isAuthRoute = matchesRoute(pathname, AUTH_ROUTES);
+  const isPrelaunch = matchesRoute(pathname, [LAUNCH_PATH]);
 
-  if (!user && isProtected) {
+  // Signed out: only the login screen is reachable; everything else → /login.
+  if (!user) {
+    if (isAuthRoute) return supabaseResponse;
     return redirectPreservingCookies(request, "/login", supabaseResponse);
   }
 
-  if (user && isAuthRoute) {
-    return redirectPreservingCookies(request, "/todo", supabaseResponse);
+  // Signed in below. The launch gate decides where they may go.
+  const status = getLaunchStatus();
+
+  if (status === "after") {
+    // Event is live: the countdown page is retired and login bounces to the
+    // app. All other routes render normally.
+    if (isPrelaunch || isAuthRoute) {
+      return redirectPreservingCookies(request, POST_LAUNCH_PATH, supabaseResponse);
+    }
+    return supabaseResponse;
   }
 
+  // status "before" or "unset": confine the user to the countdown page.
+  // ("unset" → the page itself renders the 403 configuration fallback.)
+  if (!isPrelaunch) {
+    return redirectPreservingCookies(request, LAUNCH_PATH, supabaseResponse);
+  }
   return supabaseResponse;
 }
 
