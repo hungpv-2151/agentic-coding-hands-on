@@ -1,0 +1,55 @@
+{
+  "nav": {
+    "about": "About SAA 2025",
+    "awards": "Awards Information",
+    "kudos": "Sun* Kudos"
+  },
+  "localeLabel": "VN",
+  "hero": {
+    "title": "ROOT FURTHER",
+    "comingSoon": "Coming soon",
+    "days": "DAYS",
+    "hours": "HOURS",
+    "minutes": "MINUTES",
+    "seconds": "SECONDS",
+    "timeLabel": "Thời gian:",
+    "timeValue": "26/12/2025",
+    "placeLabel": "Địa điểm:",
+    "placeValue": "Âu Cơ Art Center",
+    "livestream": "Tường thuật trực tiếp qua sóng Livestream",
+    "aboutAwards": "ABOUT AWARDS",
+    "aboutKudos": "ABOUT KUDOS"
+  },
+  "awards": {
+    "caption": "Sun* annual awards 2025",
+    "title": "Hệ thống giải thưởng",
+    "subtitle": "Các hạng mục sẽ được trao giải theo TOP những người xuất sắc nhất.",
+    "detail": "Chi tiết",
+    "cards": [
+      { "slug": "top-talent", "title": "Top Talent", "description": "Vinh danh top cá nhân xuất sắc trên mọi phương diện" },
+      { "slug": "top-project", "title": "Top Project", "description": "Vinh danh dự án xuất sắc trên mọi phương diện, dự án có doanh thu nổi bật" },
+      { "slug": "top-project-leader", "title": "Top Project Leader", "description": "Vinh danh người quản lý truyền cảm hứng và dẫn dắt dự án bứt phá" },
+      { "slug": "best-manager", "title": "Best Manager", "description": "Vinh danh người quản lý có năng lực quản lý tốt, dẫn dắt đội nhóm" },
+      { "slug": "signature-2025-creator", "title": "Signature 2025 - Creator", "description": "Vinh danh người quản lý có năng lực quản lý tốt, dẫn dắt đội nhóm" },
+      { "slug": "mvp", "title": "MVP (Most Valuable Person)", "description": "Vinh danh người quản lý có năng lực quản lý tốt, dẫn dắt đội nhóm" }
+    ]
+  },
+  "kudos": {
+    "label": "Phong trào ghi nhận",
+    "title": "Sun* Kudos",
+    "badge": "ĐIỂM MỚI CỦA SAA 2025",
+    "description": "Hoạt động ghi nhận và cảm ơn đồng nghiệp - lần đầu tiên được triển khai vào tháng 11/2025, khuyến khích người Sun* chia sẻ những lời ghi nhận, cảm ơn đồng nghiệp trên hệ thống do BTC công bố. Đây sẽ là chất liệu để Hội đồng Heads tham khảo trong quá trình lựa chọn người đạt giải.",
+    "detail": "Chi tiết"
+  },
+  "footer": {
+    "copyright": "Bản quyền thuộc về Sun* © 2025"
+  },
+  "account": {
+    "profile": "Profile",
+    "logout": "Đăng xuất"
+  },
+  "fab": {
+    "rules": "Thể lệ",
+    "writeKudos": "Viết KUDOS"
+  }
+}

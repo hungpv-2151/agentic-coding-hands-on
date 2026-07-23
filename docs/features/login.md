@@ -33,8 +33,9 @@ was verified end-to-end (see `docs/project-changelog.md` → 2026-07-21 entry).
 
 - Default locale is Vietnamese (`vi`); the switcher in the top-right of the login header toggles
   to English (`en`).
-- Backed by `lib/i18n/login-dictionary.ts` (a small hardcoded string map) and a `NEXT_LOCALE`
-  cookie set by the `setLocale` Server Action (1-year expiry, `sameSite: "lax"`).
+- Backed by `locales/{vi,en}/login.json` (a small hardcoded string map, loaded via
+  `utils/i18n.ts`) and a `NEXT_LOCALE` cookie set by the `setLocale` Server Action
+  (`utils/locale-actions.ts`, 1-year expiry, `sameSite: "lax"`).
 - Scope is limited to the login screen's own copy (title, subtitle, tagline, button label, error
   message, footer) — this is not an app-wide i18n system.
 
@@ -46,7 +47,7 @@ Copy `.env.example` to `.env.local` and fill in:
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | client + server Supabase clients | Local default: `http://127.0.0.1:54321` (from `supabase start`). |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | client + server Supabase clients | From `supabase status` for local, or your hosted project's publishable key. |
-| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | reserved for server-only use | Declared in `.env.example` but not currently imported anywhere in `app/`, `utils/`, `lib/`, or `proxy.ts` — no accidental secret-key exposure today. |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | reserved for server-only use | Declared in `.env.example` but not currently imported anywhere in `app/`, `utils/`, or `proxy.ts` — no accidental secret-key exposure today. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth | From the Google Cloud Console; consumed by `supabase/config.toml` → `[auth.external.google]`. Authorized redirect URI for local dev: `http://127.0.0.1:54321/auth/v1/callback`. |
 
 ## Run locally

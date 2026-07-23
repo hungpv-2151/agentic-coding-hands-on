@@ -1,4 +1,4 @@
-import { getHomeMessages } from "@/lib/i18n/home-dictionary";
+import { getHomeMessages } from "@/utils/i18n";
 import { ComingSoon } from "../coming-soon";
 
 // Public stub for the "Sun* Kudos" detail page (linked from the homepage nav,

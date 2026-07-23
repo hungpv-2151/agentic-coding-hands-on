@@ -1,15 +1,13 @@
 import { createClient } from "@/utils/supabase/server";
-import { homeMessages } from "@/lib/i18n/home-dictionary";
-import { getEventAt } from "@/lib/launch";
-import { logout } from "@/app/todo/actions";
-import { SiteHeader } from "./components/site-header";
+import { getLocale, homeMessages } from "@/utils/i18n";
+import { getEventAt } from "@/utils/launch";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import { HeroSection } from "./components/hero-section";
 import { RootFurtherContent } from "./components/root-further-content";
 import { AwardsSection } from "./components/awards-section";
 import { KudosSection } from "./components/kudos-section";
-import { SiteFooter } from "./components/site-footer";
 import { HeroCountdown } from "./hero-countdown";
-import { AccountMenu } from "./components/account-menu";
 import { FloatingActionButton } from "./components/floating-action-button";
 
 /**
@@ -35,22 +33,18 @@ export default async function HomePage() {
   // once the homepage is fully bilingual.
   const t = homeMessages.vi;
   const eventAt = getEventAt();
+  // LocaleSwitcher itself is locale-agnostic — the flag/label it shows still
+  // needs the real cookie value even while the body copy stays pinned to `vi`.
+  const locale = await getLocale();
 
   return (
     // mm:2167:9026
-    <div className="relative flex min-h-screen w-full flex-col bg-[#00101A]">
+    <div className="relative flex min-h-screen w-full flex-col bg-ink">
       <SiteHeader
-        localeLabel={t.localeLabel}
+        variant="home"
+        locale={locale}
         hasNotification={isAuthenticated}
-        accountSlot={
-          <AccountMenu
-            isAuthenticated={isAuthenticated}
-            onLogout={logout}
-            profileHref="/profile"
-            loginHref="/login"
-            labels={t.account}
-          />
-        }
+        isAuthenticated={isAuthenticated}
       />
       <main className="flex flex-1 flex-col">
         <HeroSection
@@ -67,7 +61,7 @@ export default async function HomePage() {
         <AwardsSection />
         <KudosSection />
       </main>
-      <SiteFooter />
+      <SiteFooter variant="home" copyright={t.footer.copyright} />
       <FloatingActionButton labels={t.fab} />
     </div>
   );

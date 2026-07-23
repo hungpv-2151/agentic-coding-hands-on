@@ -1,0 +1,9 @@
+{
+  "countdownTitle": "Sự kiện sẽ bắt đầu sau",
+  "days": "DAYS",
+  "hours": "HOURS",
+  "minutes": "MINUTES",
+  "seconds": "SECONDS",
+  "forbiddenTitle": "403 — Truy cập bị từ chối",
+  "forbiddenBody": "Thời gian sự kiện chưa được cấu hình. Vui lòng liên hệ quản trị viên."
+}

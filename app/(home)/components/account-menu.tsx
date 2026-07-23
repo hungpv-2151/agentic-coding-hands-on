@@ -1,23 +1,18 @@
 "use client";
 
-import { Montserrat } from "next/font/google";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { montserrat } from "@/styles/fonts";
+import type { AccountMenuLabels } from "@/types/account";
 
 // Header account control (Figma: Dropdown-profile, screen z4sCl3_Qtk).
 // Unauthenticated: the Profile icon is a plain link to `loginHref`, no dropdown.
 // Authenticated: the icon tints gold (#FAE287) and toggles a dark dropdown
 // panel with "Profile" (person icon) and "Logout" (chevron icon) items.
 // Presentational only — `onLogout` is a callback prop, no auth logic here.
-const montserrat = Montserrat({ weight: "700", subsets: ["latin", "vietnamese"] });
 
 const GOLD = "#FAE287";
-
-interface AccountMenuLabels {
-  profile: string;
-  logout: string;
-}
 
 interface AccountMenuProps {
   isAuthenticated?: boolean;
@@ -94,7 +89,7 @@ function MenuItem({
     <button
       type="button"
       role="menuitem"
-      className={`${montserrat.className} flex w-full items-center justify-between gap-4 rounded px-4 py-4 text-base font-bold leading-6 tracking-[0.15px] text-white outline-none transition-colors hover:bg-[#FAE287]/10 focus-visible:bg-[#FAE287]/10`}
+      className={`${montserrat.className} flex w-full items-center justify-between gap-4 rounded px-4 py-4 text-base font-bold leading-6 tracking-[0.15px] text-white outline-none transition-colors hover:bg-gold-bright/10 focus-visible:bg-gold-bright/10`}
       {...rest}
     >
       <span>{children}</span>
@@ -172,7 +167,7 @@ export function AccountMenu({
         <div
           id={menuId}
           role="menu"
-          className="absolute right-0 z-10 mt-2 flex w-max min-w-[133px] flex-col items-start rounded-lg border border-[#998C5F] bg-[#00070C] p-1.5"
+          className="absolute right-0 z-10 mt-2 flex w-max min-w-[133px] flex-col items-start rounded-lg border border-bronze bg-surface-dropdown p-1.5"
         >
           <MenuItem
             icon={<PersonIcon className="h-6 w-6" />}

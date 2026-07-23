@@ -28,13 +28,13 @@ export function GoogleLoginButton({
         onClick={onSignIn}
         disabled={pending}
         aria-busy={pending}
-        className="group flex items-center gap-2 rounded-lg bg-[#FFEA9E] px-6 py-4 text-[22px] font-bold leading-7 text-[#00101A] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/30 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-none"
+        className="group flex items-center gap-2 rounded-lg bg-gold px-6 py-4 text-[22px] font-bold leading-7 text-ink transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/30 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-none"
       >
         <span>{label}</span>
         {pending ? (
           <span
             aria-hidden="true"
-            className="h-6 w-6 animate-spin rounded-full border-2 border-[#00101A]/30 border-t-[#00101A]"
+            className="h-6 w-6 animate-spin rounded-full border-2 border-ink/30 border-t-ink"
           />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element -- small static vector icon

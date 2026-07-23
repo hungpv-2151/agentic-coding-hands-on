@@ -16,7 +16,7 @@ function DigitBox({ digit }: { digit: string }) {
   return (
     <div className="relative flex h-[82px] w-[51px] shrink-0 items-center justify-center overflow-hidden rounded-lg">
       <div
-        className="absolute inset-0 rounded-lg border-[0.5px] border-[#FFEA9E] opacity-50 backdrop-blur-[17px]"
+        className="absolute inset-0 rounded-lg border-[0.5px] border-gold opacity-50 backdrop-blur-[17px]"
         style={{ background: "linear-gradient(180deg, #FFFFFF 0%, rgba(255,255,255,0.10) 100%)" }}
       />
       <span className="relative font-mono text-[49px] leading-none text-white tabular-nums">{digit}</span>

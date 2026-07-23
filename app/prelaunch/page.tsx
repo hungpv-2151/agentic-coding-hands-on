@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { getLaunchAt, getLaunchStatus, POST_LAUNCH_PATH } from "@/lib/launch";
-import { getPrelaunchMessages } from "@/lib/i18n/prelaunch-dictionary";
+import { getLaunchAt, getLaunchStatus, POST_LAUNCH_PATH } from "@/utils/launch";
+import { getPrelaunchMessages } from "@/utils/i18n";
 import { Countdown } from "./countdown";
 
 /**
@@ -24,7 +24,7 @@ export default async function PrelaunchPage() {
 
   const launchAt = getLaunchAt();
 
-  // status === "before" implies getLaunchAt() is non-null per lib/launch.ts's
+  // status === "before" implies getLaunchAt() is non-null per utils/launch.ts's
   // contract, but a config value can change between the two calls above, so
   // guard defensively instead of trusting that invariant with a `!` assertion.
   if (status === "unset" || !launchAt) {
@@ -46,7 +46,7 @@ export default async function PrelaunchPage() {
 /** Plain, minimal 403 — no bespoke design exists for this state (see clarifications.md). */
 function ForbiddenFallback({ title, body }: { title: string; body: string }) {
   return (
-    <main className="flex min-h-screen flex-1 flex-col items-center justify-center gap-3 bg-[#00101A] px-6 text-center text-white">
+    <main className="flex min-h-screen flex-1 flex-col items-center justify-center gap-3 bg-ink px-6 text-center text-white">
       <h1 className="text-2xl font-semibold">{title}</h1>
       <p className="text-white/70">{body}</p>
     </main>

@@ -1,11 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Montserrat } from "next/font/google";
-import { IconArrowUpRight } from "./icons";
+import { montserrat } from "@/styles/fonts";
+import { IconArrowUpRight } from "@/components/icons";
 import { CountdownPlaceholder } from "./countdown-placeholder";
-
-// Figma spec (node 2167:9030 "Bìa") uses Montserrat 700 throughout the hero.
-const montserrat = Montserrat({ weight: "700", subsets: ["latin", "vietnamese"] });
 
 interface EventInfo {
   dateLabel: string;
@@ -75,12 +72,12 @@ export function HeroSection({
             {/* mm:2167:9055 */}
             <p className="text-base font-bold leading-6 tracking-[0.15px] text-white">
               {eventInfo.dateLabel}
-              <span className="text-2xl leading-8 tracking-normal text-[#FFEA9E]">{eventInfo.date}</span>
+              <span className="text-2xl leading-8 tracking-normal text-gold">{eventInfo.date}</span>
             </p>
             {/* mm:2167:9058 */}
             <p className="text-base font-bold leading-6 tracking-[0.15px] text-white">
               {eventInfo.locationLabel}{" "}
-              <span className="text-2xl leading-8 tracking-normal text-[#FFEA9E]">{eventInfo.location}</span>
+              <span className="text-2xl leading-8 tracking-normal text-gold">{eventInfo.location}</span>
             </p>
           </div>
           {/* mm:2167:9061 */}
@@ -92,7 +89,7 @@ export function HeroSection({
           {/* mm:2167:9063 */}
           <Link
             href={aboutAwardsHref}
-            className="flex items-center gap-2 rounded-lg bg-[#FFEA9E] px-6 py-4 text-[22px] font-bold leading-7 text-[#00101A] transition-colors duration-200 hover:bg-white"
+            className="flex items-center gap-2 rounded-lg bg-gold px-6 py-4 text-[22px] font-bold leading-7 text-ink transition-colors duration-200 hover:bg-white"
           >
             ABOUT AWARDS
             <IconArrowUpRight width={24} height={24} />
@@ -100,7 +97,7 @@ export function HeroSection({
           {/* mm:2167:9064 */}
           <Link
             href={aboutKudosHref}
-            className="flex items-center gap-2 rounded-lg border border-[#998C5F] bg-[rgba(255,234,158,0.10)] px-6 py-4 text-[22px] font-bold leading-7 text-white transition-colors duration-200 hover:bg-[rgba(255,234,158,0.20)]"
+            className="flex items-center gap-2 rounded-lg border border-bronze bg-gold/10 px-6 py-4 text-[22px] font-bold leading-7 text-white transition-colors duration-200 hover:bg-gold/20"
           >
             ABOUT KUDOS
             <IconArrowUpRight width={24} height={24} />

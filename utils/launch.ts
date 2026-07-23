@@ -1,10 +1,10 @@
+import type { LaunchStatus } from "@/types/launch";
+
 // Pre-launch gate helpers. The event's start instant comes from the single
 // env var NEXT_PUBLIC_LAUNCH_AT (an absolute ISO-8601 instant, e.g.
 // "2026-07-25T09:00:00+07:00"). These are pure functions with no shared
 // mutable state, so they are safe to import from both proxy.ts (server-side
 // gating) and the /prelaunch page under Next.js's Proxy runtime model.
-
-export type LaunchStatus = "unset" | "before" | "after";
 
 /** Route that shows the countdown while the event has not started. */
 export const LAUNCH_PATH = "/prelaunch";

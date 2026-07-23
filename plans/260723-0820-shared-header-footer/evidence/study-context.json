@@ -1,0 +1,29 @@
+{
+  "task": "Extract the login/home header and footer into shared variant-driven components and reorganize the codebase into layered root folders (components/, locales/, styles/, types/, utils/); replace the homepage static language button (mm:I2167:9091;186:1696) with the functional LocaleSwitcher.",
+  "mode": "code",
+  "acceptanceCriteria": [
+    "login and home render pixel-identical to before: bg, z-index, padding, fonts, nav preserved",
+    "homepage language switcher opens the VN/EN dropdown and sets the NEXT_LOCALE cookie plus refreshes while the homepage body stays Vietnamese",
+    "all color token swaps are value-identical and no arbitrary color literals remain across app and components",
+    "lib/ is deleted with no @/lib imports remaining and tsc, lint, and build all pass"
+  ],
+  "touchpoints": [
+    "components/site-header.tsx",
+    "components/site-footer.tsx",
+    "components/locale-switcher.tsx",
+    "components/language-selector.tsx",
+    "components/icons.tsx",
+    "styles/theme.css",
+    "styles/fonts.ts",
+    "types/*.ts",
+    "locales/{vi,en}/{login,home,prelaunch}.json",
+    "utils/i18n.ts",
+    "utils/launch.ts",
+    "utils/locale-actions.ts",
+    "app/(home)/page.tsx",
+    "app/login/page.tsx",
+    "proxy.ts"
+  ],
+  "blastRadius": "login, home, prelaunch, awards, kudos, profile pages plus proxy.ts edge runtime; every i18n/type/style/font import across app/",
+  "contracts": "SiteHeader/SiteFooter variant props (login|home); utils/i18n getLoginMessages/getHomeMessages/getPrelaunchMessages return {locale,t}; getLocale reads NEXT_LOCALE cookie (default vi); setLocale server action cookie options unchanged"
+}

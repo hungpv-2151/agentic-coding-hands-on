@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
-import { getHomeMessages } from "@/lib/i18n/home-dictionary";
+import { getHomeMessages } from "@/utils/i18n";
 import { ComingSoon } from "../coming-soon";
 
 // Auth-required stub for the Profile page (opened from the header account menu).

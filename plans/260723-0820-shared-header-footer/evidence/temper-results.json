@@ -1,0 +1,46 @@
+{
+  "commands": [
+    {
+      "command": "npx tsc --noEmit",
+      "exitCode": 0,
+      "status": "pass",
+      "summary": "TypeScript type check clean across app/, components/, types/, utils/ after full rewire and lib/ deletion",
+      "ts": "2026-07-23T03:36:00Z"
+    },
+    {
+      "command": "npm run lint",
+      "exitCode": 0,
+      "status": "pass",
+      "summary": "ESLint zero errors; no-img-element disables preserved on flag/chevron img tags",
+      "ts": "2026-07-23T03:36:20Z"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "status": "pass",
+      "summary": "next build compiled all routes + proxy edge middleware; validates RSC server/client boundaries and edge runtime for proxy.ts",
+      "ts": "2026-07-23T03:38:00Z"
+    },
+    {
+      "command": "bash -c \"! grep -rq '@/lib/' app components proxy.ts\"",
+      "exitCode": 0,
+      "status": "pass",
+      "summary": "grep gate clean: no @/lib imports remain after migration",
+      "ts": "2026-07-23T03:38:30Z"
+    },
+    {
+      "command": "bash -c \"! grep -rqE '(bg|text|border|from|via|to)-\\[#[0-9A-Fa-f]{3,8}\\]' app components\"",
+      "exitCode": 0,
+      "status": "pass",
+      "summary": "grep gate clean: no arbitrary color literals remain; all swapped to theme tokens value-identically",
+      "ts": "2026-07-23T03:38:45Z"
+    },
+    {
+      "command": "bash -c \"! grep -rq '= Montserrat(' app components\"",
+      "exitCode": 0,
+      "status": "pass",
+      "summary": "grep gate clean: all 9 module-scope font instantiations consolidated to @/styles/fonts",
+      "ts": "2026-07-23T03:39:00Z"
+    }
+  ]
+}

@@ -2,6 +2,34 @@
 
 All notable changes to this project are recorded here, most recent first.
 
+## 2026-07-23
+
+### refactor: shared header/footer + layered project reorganization
+
+Branch: `feat/homepage-saa` (pending commit)
+
+- Whole-codebase structural reorg, **zero behavior change**: `lib/` deleted and split into four
+  new root folders — `components/` (shared, variant-driven `site-header.tsx` / `site-footer.tsx`,
+  `locale-switcher.tsx`, `language-selector.tsx`, `icons.tsx`), `locales/{vi,en}/{login,home,prelaunch}.json`
+  (raw i18n string tables), `styles/` (`theme.css` Tailwind v4 `@theme` design tokens, `fonts.ts`
+  shared `next/font` instances), `types/` (domain types), and `utils/` (`i18n.ts` loaders,
+  `launch.ts`, `locale-actions.ts`, alongside the existing `utils/supabase/`).
+- `/login` and `/` now render from the **same** `components/site-header.tsx` /
+  `components/site-footer.tsx` (`variant: "login" | "home"`) instead of separate per-screen
+  headers/footers; the homepage's static language button is now the same functional
+  `LocaleSwitcher` used on login (homepage body copy stays Vietnamese-only, unchanged).
+- Inline arbitrary Tailwind colors swapped to named `@theme` tokens (value-identical); 9
+  module-scope Montserrat font loads consolidated into one shared `styles/fonts.ts` instance.
+- Verified: `tsc --noEmit`, `eslint`, and `next build` all green; reviewer APPROVE-WITH-NITS.
+
+**Impact:** refactor only — no route, gate, or rendering behavior changed. Purely file-location
+and de-duplication.
+
+**Docs:** `docs/system-architecture.md` updated (new "Project layout" section documenting the
+root folders; component table, i18n section, and launch-gate references repointed from `lib/*` to
+`components/`, `locales/`, `styles/`, `types/`, `utils/`). `docs/features/login.md` updated
+(i18n source path only).
+
 ## 2026-07-22
 
 ### feat: SAA 2025 public homepage + site-open gate rewrite

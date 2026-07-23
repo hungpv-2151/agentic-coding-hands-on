@@ -1,23 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Montserrat } from "next/font/google";
-
-// Figma spec (fileKey 9ypp4enmFmdK3YAFJLIu6C):
-// - collapsed screen _hphd32jN2 "Floating Action Button - phim nổi chức năng"
-// - expanded screen  Sv7DFwBw1h "Floating Action Button - phim nổi chức năng 2"
-// Both use Montserrat 700 for labels/separator. Loaded here (module scope) so
-// the class stays scoped to this component without touching the root layout.
-const montserrat = Montserrat({ weight: "700", subsets: ["latin", "vietnamese"] });
+import { montserrat } from "@/styles/fonts";
+import type { FloatingActionButtonLabels } from "@/types/fab";
 
 const GOLD = "#FFEA9E";
 const INK = "#00101A";
 const RED = "#D4271D";
-
-interface FloatingActionButtonLabels {
-  rules: string;
-  writeKudos: string;
-}
 
 interface FloatingActionButtonProps {
   /** Button copy. Defaults to the Figma copy so the component previews standalone. */

@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-
-type Locale = "vi" | "en";
+import type { Locale } from "@/types/i18n";
 
 const LOCALE_LABEL: Record<Locale, string> = {
   vi: "VN",
@@ -70,7 +69,7 @@ export function LanguageSelector({ locale, onChange = () => {} }: LanguageSelect
       {open ? (
         <ul
           role="listbox"
-          className="absolute right-0 z-20 mt-1 w-28 overflow-hidden rounded-md border border-[#2E3940] bg-[#0b0f12] shadow-lg"
+          className="absolute right-0 z-20 mt-1 w-28 overflow-hidden rounded-md border border-divider bg-surface-panel shadow-lg"
         >
           {LOCALE_OPTIONS.map((option) => (
             <li key={option} role="option" aria-selected={option === locale}>

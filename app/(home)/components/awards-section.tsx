@@ -1,9 +1,6 @@
-import { Montserrat } from "next/font/google";
-import { AwardCard, type AwardCardData } from "./award-card";
-
-// Figma spec (node 2167:9068 "Hệ thống giải thưởng") uses Montserrat for both
-// the section header and every card.
-const montserrat = Montserrat({ weight: ["400", "700"], subsets: ["latin", "vietnamese"] });
+import { montserrat } from "@/styles/fonts";
+import { AwardCard } from "./award-card";
+import type { AwardCardData } from "@/types/awards";
 
 interface AwardsSectionProps {
   caption?: string;
@@ -86,9 +83,9 @@ export function AwardsSection({
         {/* mm:2167:9070 */}
         <p className="text-2xl leading-8 text-white">{caption}</p>
         {/* mm:2167:9071 */}
-        <div className="h-px w-full bg-[#2E3940]" />
+        <div className="h-px w-full bg-divider" />
         {/* mm:2167:9073 */}
-        <h2 className="text-[57px] font-bold leading-[64px] tracking-[-0.25px] text-[#FFEA9E]">{title}</h2>
+        <h2 className="text-[57px] font-bold leading-[64px] tracking-[-0.25px] text-gold">{title}</h2>
       </div>
 
       {/* mm:5005:14974 */}

@@ -2,9 +2,9 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { LanguageSelector } from "./components/language-selector";
-import { setLocale } from "./actions";
-import type { Locale } from "@/lib/i18n/login-dictionary";
+import { LanguageSelector } from "./language-selector";
+import { setLocale } from "@/utils/locale-actions";
+import type { Locale } from "@/types/i18n";
 
 /**
  * Wires the presentational LanguageSelector to the NEXT_LOCALE cookie action,

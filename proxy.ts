@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { LAUNCH_PATH, POST_LAUNCH_PATH, getLaunchStatus } from "@/lib/launch";
+import { LAUNCH_PATH, POST_LAUNCH_PATH, getLaunchStatus } from "@/utils/launch";
 
 // Next.js 16 renamed `middleware` → `proxy`. This runs on the Node.js runtime.
 // It refreshes the Supabase session on every navigation and enforces the gate:

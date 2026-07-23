@@ -15,6 +15,21 @@ repo's root `proxy.ts` is the session-refresh + route-guard layer for every requ
 assets and `/auth/callback`. It enforces a single site-open gate driven by `NEXT_PUBLIC_LAUNCH_AT`
 first, then (once the site is open) a per-route auth gate — see "Route guard details" below.
 
+## Project layout (root folders)
+
+Structural layering added in the 2026-07-23 reorg (no behavior change, see changelog) — `lib/`
+was removed and split across four new root folders shared by every screen:
+
+| Folder | Contents |
+|---|---|
+| `components/` | Shared, variant-driven UI: `site-header.tsx` / `site-footer.tsx` (`variant: "login" \| "home"`), `locale-switcher.tsx`, `language-selector.tsx`, `icons.tsx`. Consumed by both `app/login/page.tsx` and `app/(home)/page.tsx`. |
+| `locales/{vi,en}/{login,home,prelaunch}.json` | Raw VN/EN string tables (data only), one JSON file per screen per locale. Loaded and typed by `utils/i18n.ts`. |
+| `styles/` | `theme.css` — Tailwind v4 `@theme` design tokens (named colors like `bg-ink`, `text-gold`, replacing prior inline arbitrary values). `fonts.ts` — shared `next/font` instances (`montserrat`, `montserratAlternates`, `geistSans`, `geistMono`), consolidating what were previously 9 separate module-scope font loads into one. |
+| `types/` | Domain types: `i18n.ts`, `navigation.ts`, `launch.ts`, `countdown.ts`, `awards.ts`, `account.ts`, `fab.ts`. |
+| `utils/` | `i18n.ts` (locale JSON loaders + `getLocale()`), `launch.ts` (site-open gate / ceremony countdown helpers, moved from `lib/launch.ts`), `locale-actions.ts` (the `setLocale` Server Action), alongside the pre-existing `utils/supabase/{client,server}.ts`. |
+
+`lib/` no longer exists in this repo.
+
 ## Components
 
 | Layer | File | Responsibility |
@@ -23,15 +38,16 @@ first, then (once the site is open) a per-route auth gate — see "Route guard d
 | Browser client | `utils/supabase/client.ts` | `createBrowserClient` for Client Components. |
 | Server client | `utils/supabase/server.ts` | `createServerClient` for Server Components / Server Actions / Route Handlers, backed by `await cookies()` (Next 16 async API). |
 | OAuth callback | `app/auth/callback/route.ts` | Exchanges Google's `code` for a session via `exchangeCodeForSession`, then redirects to `next` (validated, defaults to `/`). |
-| Server actions | `app/login/actions.ts` | `signInWithGoogle` (starts OAuth, the only sign-in method; `redirectTo` now carries `next=/`), `setLocale` (writes `NEXT_LOCALE` cookie). |
-| Homepage | `app/(home)/page.tsx` + `app/(home)/components/*` | Public SAA 2025 homepage (Figma "Homepage SAA"): header (logo/nav/bell/locale/account menu), hero with a ticking ceremony countdown, "Root Further" content, award cards, Sun* Kudos block, footer, floating action button. Vietnamese-only this iteration — see `lib/i18n/home-dictionary.ts`. |
+| Server actions | `app/login/actions.ts` | `signInWithGoogle` (starts OAuth, the only sign-in method; `redirectTo` now carries `next=/`). `setLocale` moved to `utils/locale-actions.ts` (writes `NEXT_LOCALE` cookie). |
+| Shared header/footer | `components/site-header.tsx`, `components/site-footer.tsx` | Variant-driven (`variant: "login" \| "home"`), consumed by both `app/login/page.tsx` and `app/(home)/page.tsx` — one component pair instead of separate per-screen headers/footers. Language control in both variants is `components/locale-switcher.tsx`. |
+| Homepage | `app/(home)/page.tsx` + `app/(home)/components/*` | Public SAA 2025 homepage (Figma "Homepage SAA"): shared header (logo/nav/bell/`LocaleSwitcher`/account menu), hero with a ticking ceremony countdown, "Root Further" content, award cards, Sun* Kudos block, shared footer, floating action button. Vietnamese-only this iteration — see `utils/i18n.ts` / `locales/{vi,en}/home.json`. |
 | Ceremony countdown | `app/(home)/hero-countdown.tsx` | Client component; ticks every second toward `NEXT_PUBLIC_EVENT_AT` (epoch ms passed from the server); holds at `00:00:00` and hides once passed. |
 | Public stubs | `app/awards/page.tsx`, `app/kudos/page.tsx` | "Coming soon" placeholders (`app/coming-soon.tsx`) linked from the homepage nav/CTAs/cards. Public routes, no auth check. |
 | Auth-guarded stub | `app/profile/page.tsx` | "Coming soon" placeholder opened from the account menu. Re-checks `auth.getUser()` server-side (defense in depth beyond `proxy.ts`), redirects to `/login` if no session. |
 | Protected page | `app/todo/page.tsx` + `app/todo/actions.ts` | Re-checks `auth.getUser()` server-side (defense in depth beyond `proxy.ts`) and exposes `logout`. No longer the post-login destination (see Route guard details), but still reachable directly by a signed-in user. |
-| Launch gate helpers | `lib/launch.ts` | Pure `getLaunchStatus()` / `getLaunchAt()` — resolves `"unset" \| "before" \| "after"` from `NEXT_PUBLIC_LAUNCH_AT` (site-open instant). `getEventAt()` resolves the separate `NEXT_PUBLIC_EVENT_AT` (homepage ceremony instant) — see "Site-open gate vs. homepage ceremony countdown" below. `POST_LAUNCH_PATH` (where the gate sends everyone once open) is now `"/"`. Shared by `proxy.ts`, `app/prelaunch/page.tsx`, and `app/(home)/page.tsx`; no shared mutable state. |
+| Launch gate helpers | `utils/launch.ts` | Pure `getLaunchStatus()` / `getLaunchAt()` — resolves `"unset" \| "before" \| "after"` from `NEXT_PUBLIC_LAUNCH_AT` (site-open instant). `getEventAt()` resolves the separate `NEXT_PUBLIC_EVENT_AT` (homepage ceremony instant) — see "Site-open gate vs. homepage ceremony countdown" below. `POST_LAUNCH_PATH` (where the gate sends everyone once open) is now `"/"`. Shared by `proxy.ts`, `app/prelaunch/page.tsx`, and `app/(home)/page.tsx`; no shared mutable state. Moved from `lib/launch.ts`. |
 | Countdown page | `app/prelaunch/page.tsx` + `app/prelaunch/countdown.tsx` | Server component renders for everyone — no session required (the site-open gate blocks the whole site pre-launch, not just protected routes). Redirects to `/` once launch status is `"after"`; renders a plain 403 fallback when `"unset"`, otherwise renders the client `Countdown`, which ticks every second (zero-padded DAYS/HOURS/MINUTES) and `router.replace("/")` once the instant passes. |
-| i18n | `lib/i18n/login-dictionary.ts`, `lib/i18n/prelaunch-dictionary.ts`, `lib/i18n/home-dictionary.ts` | VN/EN string dictionaries keyed by the `NEXT_LOCALE` cookie for the login, countdown, and homepage screens respectively. The homepage currently pins to `vi` regardless of the cookie (see Homepage section below). |
+| i18n | `utils/i18n.ts` + `locales/{vi,en}/{login,prelaunch,home}.json` | `utils/i18n.ts` loads and types the JSON string tables (`loginMessages`, `homeMessages`, `prelaunchMessages`) keyed by the `NEXT_LOCALE` cookie for the login, countdown, and homepage screens respectively. Moved from `lib/i18n/*-dictionary.ts`. The homepage currently pins to `vi` regardless of the cookie (see Homepage section below). |
 
 ## Session model
 
@@ -115,7 +131,7 @@ so a future sibling route (e.g. `/todos`) isn't misclassified. `AUTH_ROUTES = ["
 The guard checks the site-open gate first, then per-route auth — there is no longer a separate
 "signed-in users only" launch gate.
 
-**Site-open gate (`getLaunchStatus()` from `lib/launch.ts`, applies to everyone):**
+**Site-open gate (`getLaunchStatus()` from `utils/launch.ts`, applies to everyone):**
 
 - `"before"` (event not started) or `"unset"` (missing/unparseable `NEXT_PUBLIC_LAUNCH_AT`) — every
   route except `/prelaunch` redirects to `/prelaunch`. `/prelaunch` itself renders — the countdown
@@ -152,16 +168,19 @@ The guard checks the site-open gate first, then per-route auth — there is no l
 
 ## i18n (VN/EN)
 
-- No i18n framework — a small dictionary (`lib/i18n/login-dictionary.ts`) keyed by `Locale = "vi" | "en"`.
-- Active locale is read from the `NEXT_LOCALE` cookie server-side (`getLocale()`), defaulting to
-  `"vi"` if absent or unrecognized.
-- `setLocale` (a Server Action in `app/login/actions.ts`) writes the cookie
-  (`path: "/", maxAge: 1 year, sameSite: "lax"`); the client-side `LocaleSwitcher` calls it inside
-  a transition and then `router.refresh()` so server-rendered strings pick up the change.
-- Scope is intentionally limited to the login screen's own strings — this is not a full app-wide
-  i18n solution. `lib/i18n/prelaunch-dictionary.ts` follows the same pattern for the `/prelaunch`
-  screen's strings (countdown title/labels, 403 fallback title/body); `lib/i18n/home-dictionary.ts`
-  follows it for the homepage's strings (nav, hero, account menu, footer).
+- No i18n framework — raw string tables live in `locales/{vi,en}/*.json`, loaded and typed by
+  `utils/i18n.ts` (`Locale = "vi" | "en"`). Data and loader are now split: JSON holds the copy,
+  `utils/i18n.ts` holds the loading/typing code.
+- Active locale is read from the `NEXT_LOCALE` cookie server-side (`getLocale()`, in
+  `utils/i18n.ts`), defaulting to `"vi"` if absent or unrecognized.
+- `setLocale` (a Server Action, now in `utils/locale-actions.ts`) writes the cookie
+  (`path: "/", maxAge: 1 year, sameSite: "lax"`); the client-side `LocaleSwitcher`
+  (`components/locale-switcher.tsx`, shared by login and home) calls it inside a transition and
+  then `router.refresh()` so server-rendered strings pick up the change.
+- Scope is intentionally limited to each screen's own strings — this is not a full app-wide i18n
+  solution. `locales/{vi,en}/login.json` covers the login screen, `locales/{vi,en}/prelaunch.json`
+  the `/prelaunch` countdown/403 fallback, `locales/{vi,en}/home.json` the homepage (nav, hero,
+  account menu, footer).
 - The homepage itself pins to `vi` unconditionally (`app/(home)/page.tsx` uses
   `homeMessages.vi` directly, not `getHomeMessages()`) — some editorial content (award titles baked
   into images, the "Root Further" copy) has no EN translation yet, so honoring the `NEXT_LOCALE`
@@ -173,7 +192,7 @@ Two unrelated env-var-driven countdowns exist; don't conflate them:
 
 | | `NEXT_PUBLIC_LAUNCH_AT` (site-open gate) | `NEXT_PUBLIC_EVENT_AT` (ceremony countdown) |
 |---|---|---|
-| Read by | `getLaunchAt()` / `getLaunchStatus()` in `lib/launch.ts` | `getEventAt()` in `lib/launch.ts` |
+| Read by | `getLaunchAt()` / `getLaunchStatus()` in `utils/launch.ts` | `getEventAt()` in `utils/launch.ts` |
 | Consumed by | `proxy.ts` (route guard) + `app/prelaunch/page.tsx` | `app/(home)/page.tsx` → `app/(home)/hero-countdown.tsx` |
 | Meaning | When the whole site unlocks (pre-launch → public) | When the SAA awards ceremony itself starts — shown as a countdown in the homepage hero, purely presentational |
 | Missing/unparseable | `/prelaunch` renders a 403 fallback (`"unset"`) | Hero countdown shows `00:00:00`, no crash |
@@ -182,12 +201,12 @@ Two unrelated env-var-driven countdowns exist; don't conflate them:
 They are independent: the site can be open (`LAUNCH_AT` passed) while the ceremony countdown on the
 homepage is still ticking down to a later `EVENT_AT`.
 
-## Pre-launch site-open gate (`lib/launch.ts`, `app/prelaunch/*`)
+## Pre-launch site-open gate (`utils/launch.ts`, `app/prelaunch/*`)
 
 - Single source of truth: `NEXT_PUBLIC_LAUNCH_AT`, an absolute ISO-8601 instant (e.g.
   `2026-07-25T09:00:00+07:00`), documented in `.env.example`. Exposed as `NEXT_PUBLIC_*` because
   the client-side countdown needs it too.
-- `lib/launch.ts` is pure and has no shared mutable state, so it's safe to call from `proxy.ts`
+- `utils/launch.ts` is pure and has no shared mutable state, so it's safe to call from `proxy.ts`
   (server-side gating on every request), `app/prelaunch/page.tsx` (rendering decision), and
   `app/(home)/page.tsx` (ceremony countdown, via the separate `getEventAt()`) without coordination:
   - `getLaunchAt()` → `Date | null`; `null` when the env var is missing or fails `Date` parsing.
@@ -208,10 +227,13 @@ homepage is still ticking down to a later `EVENT_AT`.
 
 - Public route (`/`) once the site is open — Figma "Homepage SAA" (node `2167:9026`), Vietnamese
   only this iteration. Composed of a server shell (`page.tsx`) around presentational components
-  under `app/(home)/components/`: `site-header.tsx` (logo/nav/notification bell/locale/account
-  menu), `hero-section.tsx` (ROOT FURTHER hero + `hero-countdown.tsx` ceremony countdown + CTAs),
-  `root-further-content.tsx`, `awards-section.tsx` (6 award cards via `award-card.tsx`),
-  `kudos-section.tsx`, `site-footer.tsx`, and `floating-action-button.tsx`.
+  under `app/(home)/components/`: `hero-section.tsx` (ROOT FURTHER hero + `hero-countdown.tsx`
+  ceremony countdown + CTAs), `root-further-content.tsx`, `awards-section.tsx` (6 award cards via
+  `award-card.tsx`), `kudos-section.tsx`, `account-menu.tsx`, and `floating-action-button.tsx`.
+  Header and footer (`components/site-header.tsx` / `components/site-footer.tsx`, `variant="home"`)
+  are shared with `/login` rather than homepage-local — see "Project layout" and "Components"
+  above. Design tokens come from `styles/theme.css` (`@theme` named colors, e.g. `bg-ink`,
+  `text-gold`) and fonts from the shared `styles/fonts.ts` instances.
 - `page.tsx` re-checks `auth.getUser()` server-side to drive session-aware UI (notification bell,
   `account-menu.tsx` sign-in/profile/logout state) — the homepage itself needs no auth check to
   render, since it's a public route.

@@ -1,0 +1,19 @@
+/* SAA 2025 design tokens — Tailwind v4 @theme block.
+ * Value-identical to the arbitrary values (`bg-[#00101A]`, etc.) used across
+ * the login/home/prelaunch screens. Phase 03 swaps those arbitrary classes
+ * for the named utilities these tokens generate (`bg-ink`, `text-gold`, ...).
+ * See plans/260723-0820-shared-header-footer/phase-01-foundation-layout.md.
+ */
+@theme {
+  --color-ink: #00101a; /* primary dark bg (19x) */
+  --color-gold: #ffea9e; /* gold text/accent (17x) */
+  --color-gold-bright: #fae287; /* selected/glow gold (9x) */
+  --color-divider: #2e3940; /* borders/dividers (4x) */
+  --color-bronze: #998c5f; /* subtle borders (3x) */
+  --color-alert: #d4271d; /* notification dot */
+  --color-surface-panel: #0b0f12; /* login dropdown bg */
+  --color-surface-dropdown: #00070c; /* account dropdown bg */
+  --color-header-home: rgba(16, 20, 23, 0.8);
+  --color-header-login: rgba(11, 15, 18, 0.8);
+  --color-kudos-panel: #0f0f0f; /* Sun* Kudos section card bg (phase 03) */
+}

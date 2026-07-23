@@ -1,0 +1,55 @@
+{
+  "nav": {
+    "about": "About SAA 2025",
+    "awards": "Awards Information",
+    "kudos": "Sun* Kudos"
+  },
+  "localeLabel": "EN",
+  "hero": {
+    "title": "ROOT FURTHER",
+    "comingSoon": "Coming soon",
+    "days": "DAYS",
+    "hours": "HOURS",
+    "minutes": "MINUTES",
+    "seconds": "SECONDS",
+    "timeLabel": "Time:",
+    "timeValue": "26/12/2025",
+    "placeLabel": "Venue:",
+    "placeValue": "Âu Cơ Art Center",
+    "livestream": "Broadcast live via Livestream",
+    "aboutAwards": "ABOUT AWARDS",
+    "aboutKudos": "ABOUT KUDOS"
+  },
+  "awards": {
+    "caption": "Sun* annual awards 2025",
+    "title": "Award System",
+    "subtitle": "Categories are awarded to the TOP most outstanding people.",
+    "detail": "Details",
+    "cards": [
+      { "slug": "top-talent", "title": "Top Talent", "description": "Honoring the top individuals excelling across every dimension" },
+      { "slug": "top-project", "title": "Top Project", "description": "Honoring outstanding projects with standout revenue results" },
+      { "slug": "top-project-leader", "title": "Top Project Leader", "description": "Honoring inspiring leaders who drive breakthrough projects" },
+      { "slug": "best-manager", "title": "Best Manager", "description": "Honoring capable managers who lead their teams well" },
+      { "slug": "signature-2025-creator", "title": "Signature 2025 - Creator", "description": "Honoring capable managers who lead their teams well" },
+      { "slug": "mvp", "title": "MVP (Most Valuable Person)", "description": "Honoring capable managers who lead their teams well" }
+    ]
+  },
+  "kudos": {
+    "label": "Recognition movement",
+    "title": "Sun* Kudos",
+    "badge": "NEW IN SAA 2025",
+    "description": "A movement to recognize and thank colleagues — launched for the first time in November 2025, encouraging Sunners to share recognition and thanks on the system announced by the organizers. This becomes reference material for the Heads Council when selecting award recipients.",
+    "detail": "Details"
+  },
+  "footer": {
+    "copyright": "Copyright © 2025 Sun*"
+  },
+  "account": {
+    "profile": "Profile",
+    "logout": "Log out"
+  },
+  "fab": {
+    "rules": "Rules",
+    "writeKudos": "Write KUDOS"
+  }
+}

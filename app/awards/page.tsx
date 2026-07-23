@@ -1,4 +1,4 @@
-import { getHomeMessages } from "@/lib/i18n/home-dictionary";
+import { getHomeMessages } from "@/utils/i18n";
 import { ComingSoon } from "../coming-soon";
 
 // Public stub for "Awards Information" (linked from the homepage nav, CTA, and

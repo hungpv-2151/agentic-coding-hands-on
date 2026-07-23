@@ -1,9 +1,5 @@
 import Image from "next/image";
-import { Montserrat } from "next/font/google";
-
-// Figma spec (node 3204:10152 "Frame 486") uses Montserrat 700 for both the
-// body paragraphs and the English quote.
-const montserrat = Montserrat({ weight: "700", subsets: ["latin", "vietnamese"] });
+import { montserrat } from "@/styles/fonts";
 
 interface RootFurtherContentProps {
   paragraphOne?: string;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { TimeParts } from "@/types/countdown";
 
 // Homepage hero countdown. Counts down to NEXT_PUBLIC_EVENT_AT (the awards
 // ceremony) — a SEPARATE instant from the site-open gate that drives
@@ -16,14 +17,6 @@ interface HeroCountdownProps {
   eventAtMs?: number | null;
   comingSoonLabel: string;
   labels: { days: string; hours: string; minutes: string, seconds: string };
-}
-
-interface TimeParts {
-  days: string;
-  hours: string;
-  minutes: string;
-  seconds: string;
-  reached: boolean;
 }
 
 /** Zero-pad to at least 2 digits (days may exceed 99, never truncated). */
@@ -62,7 +55,7 @@ function remainingFrom(eventAtMs?: number | null): number {
 function TimeUnit({ value, label }: { value: string; label: string }) {
   return (
     <div className="flex flex-col items-center gap-2">
-      <div className="flex min-w-[72px] items-center justify-center rounded-lg bg-white/90 px-4 py-3 text-4xl font-bold tabular-nums text-[#00101A]">
+      <div className="flex min-w-[72px] items-center justify-center rounded-lg bg-white/90 px-4 py-3 text-4xl font-bold tabular-nums text-ink">
         <span suppressHydrationWarning>{value}</span>
       </div>
       <span className="text-xs font-semibold tracking-widest text-white/80">
