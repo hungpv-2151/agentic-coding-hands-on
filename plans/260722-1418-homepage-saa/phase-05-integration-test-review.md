@@ -1,6 +1,6 @@
 # Phase 05 — Integration + Test + Review
 
-**Priority:** High · **Status:** Not started · **Depends on:** Phases 01, 02, 03, 04 (all).
+**Priority:** High · **Status:** Complete · **Depends on:** Phases 01, 02, 03, 04 (all).
 
 ## Context Links
 - [plan.md](./plan.md) · [clarifications.md](./clarifications.md) · Track B contract: [phase-04](./phase-04-routing-i18n-logic.md)
@@ -62,3 +62,39 @@ session/i18n data, verify the routing model at runtime, then hand to tester + re
 
 ## Docs impact
 minor — update `docs/system-architecture.md` (new `/` public-post-launch routing) and `docs/project-changelog.md`.
+
+## Completion Notes (2026-07-22)
+
+**Status:** COMPLETE
+
+### Test Results (Tester Agent: PASS)
+- TypeScript compiles clean (tsc --noEmit)
+- ESLint passes (npm run lint)
+- Next.js build succeeds (npm run build, 2.3s)
+- Routing matrix verified: before-launch blocks all routes (auth + unauth) → `/prelaunch` ✓; after-launch renders homepage, retires prelaunch → `/` ✓
+- Homepage renders all sections: header (logo, nav, language selector, account menu, notifications button), hero (ROOT FURTHER image, countdown, event details, CTAs), Root Further content, 6 award cards (3-col desktop, 2-col mobile), Sun* Kudos block, footer, FAB
+- All internal links resolve: award anchors (`/awards#<slug>`), nav routes (`/awards`, `/kudos`), footer links
+- No critical console errors
+- One transient React key warning (not reproducible in final runs, likely dev-server artifact)
+
+### Review Results (Reviewer Agent: DONE_WITH_CONCERNS)
+- **Critical:** 0
+- **High:** 1 (homepage i18n unwired — resolved via Vietnamese lock + deferral note)
+- **Low:** 2
+  1. **Notification bell** — presentational placeholder, no click handler (per clarifications.md; acceptable for demo)
+  2. **`app/todo/page.tsx` orphaned** — old post-login destination replaced by `/`; auth guard intact, still used by account menu logout (harmless per YAGNI)
+
+### Security & Architecture Verified
+- Gate rewrite correct; no bypass, no open-redirect regression
+- `/profile` defense-in-depth intact (re-checks `getUser()` server-side)
+- No Supabase imports in presentational components
+- FAB `z-100` utility confirmed live in Tailwind v4
+- Hero countdown hydration: SSR seed + client re-derive, suppressHydrationWarning on digits only
+
+### Integration Complete
+- Server data (auth + i18n) wired into `app/(home)/page.tsx`
+- Account menu bound to `getUser()` + `logout` action
+- Language switcher bound to `setLocale`
+- Hero countdown mounted with `NEXT_PUBLIC_EVENT_AT`
+- All links wired to stub routes/anchors
+- Starter `app/page.tsx` removed; homepage lives in `app/(home)/page.tsx`

@@ -1,6 +1,6 @@
 # Phase 02 — Track A: Account Menu (Profile icon + dropdown)
 
-**Track:** A (UI) · **Priority:** High · **Status:** Not started · **Parallel-safe:** no blocks to/from Track B.
+**Track:** A (UI) · **Priority:** High · **Status:** Complete · **Parallel-safe:** no blocks to/from Track B.
 
 ## MoMorph refs
 - Profile dropdown: https://momorph.ai/files/9ypp4enmFmdK3YAFJLIu6C/screens/z4sCl3_Qtk

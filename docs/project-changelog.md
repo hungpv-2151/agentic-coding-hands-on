@@ -2,6 +2,53 @@
 
 All notable changes to this project are recorded here, most recent first.
 
+## 2026-07-22
+
+### feat: SAA 2025 public homepage + site-open gate rewrite
+
+Branch: `feat/homepage-saa` (pending commit)
+
+- New public homepage at `/` (`app/(home)/page.tsx` + `app/(home)/components/*`), built from
+  MoMorph/Figma ("Homepage SAA", node `2167:9026`): header (logo/nav/notification bell/locale
+  switcher/account menu), hero (ROOT FURTHER + a ticking ceremony countdown + CTAs), "Root Further"
+  editorial content, 6 award cards, Sun* Kudos block, footer, and a floating action button.
+  Vietnamese-only this iteration (`lib/i18n/home-dictionary.ts`) — full bilingual support deferred,
+  some editorial content (award titles baked into images, "Root Further" copy) has no EN
+  translation yet.
+- New env var `NEXT_PUBLIC_EVENT_AT` — the awards-ceremony instant the homepage hero counts down
+  to. **Separate from** `NEXT_PUBLIC_LAUNCH_AT` (the site-open gate): the site can be open while the
+  ceremony countdown is still ticking toward a later date. `getEventAt()` added to `lib/launch.ts`;
+  documented in `.env.example`.
+- New public stub routes `/awards`, `/kudos` ("coming soon", `app/coming-soon.tsx`) and an
+  auth-guarded stub `/profile`, all linked from the new homepage.
+- **Gate model rewritten** (`proxy.ts`, `lib/launch.ts`) — this changes prior login/prelaunch
+  behavior from the 2026-07-21 entry below:
+  - **Before** `NEXT_PUBLIC_LAUNCH_AT`: `/prelaunch` now blocks the **entire site for everyone**,
+    authenticated or not — every route redirects there, including `/login` (previously the
+    countdown itself required a session; now it renders with no auth check at all, since it has to
+    block signed-out visitors too).
+  - **After** launch: `/prelaunch` retires and redirects to `/` (was `/todo`); `/`, `/awards`, and
+    `/kudos` are public; `/login` is reachable; every other route requires a session as before.
+    `POST_LAUNCH_PATH` changed `/todo` → `/`.
+  - Post-login destination (OAuth callback's default `next`, and `signInWithGoogle`'s `redirectTo`)
+    changed `/todo` → `/`. `/todo` itself is untouched and still reachable by a signed-in user who
+    navigates there directly — it's just no longer where anyone gets sent automatically.
+- `app/prelaunch/page.tsx` auth guard removed (renders for signed-out visitors now);
+  `app/prelaunch/countdown.tsx` redirects to `/` at zero (was `/todo`).
+
+**Impact:** behavior change to every route via the rewritten gate — pre-launch now shuts out
+`/login` entirely (not just protected routes), and the post-launch/post-login landing page moved
+from `/todo` to `/`. `/todo` itself is unchanged and still works as a direct, signed-in-only page.
+
+**Docs:** `docs/system-architecture.md` updated (routing/gate sections rewritten for the two-instant
+model + public homepage + stub routes; a new "Site-open gate vs. homepage ceremony countdown"
+section documents the `LAUNCH_AT`/`EVENT_AT` split). `docs/features/login.md` was **not** updated in
+this pass — it still describes `/todo` as the default post-login destination and needs a follow-up;
+`docs/system-architecture.md` is the current source of truth for post-login routing in the interim.
+
+**Verification:** see `plans/reports/tester-260722-1621-saa-homepage-verification.md` and
+`plans/reports/reviewer-260722-homepage-saa-routing-i18n.md`.
+
 ## 2026-07-21
 
 ### feat: pre-launch countdown gate

@@ -5,16 +5,17 @@
 
 ## Purpose
 
-A Google-OAuth-only login screen for the SAA 2025 app, backed by Supabase Auth, gating a minimal
-protected `/todo` page. Includes a VN/EN language switcher for the login screen's own copy. Google
-is the only sign-in method — there is no email/password fallback.
+A Google-OAuth-only login screen for the SAA 2025 app, backed by Supabase Auth. On success the
+user lands on the homepage `/` (as of the 2026-07-22 homepage/gate change; previously `/todo`).
+Includes a VN/EN language switcher for the login screen's own copy. Google is the only sign-in
+method — there is no email/password fallback.
 
 ## Routes
 
 | Route | Type | Purpose |
 |---|---|---|
 | `/login` | Page (Server Component) | Renders the login screen; redirects here automatically if an authenticated user visits and their session expires, or after logout. |
-| `/auth/callback` | Route Handler (`GET`) | Google/Supabase OAuth callback — exchanges the `code` for a session, then redirects to `next` (default `/todo`). Excluded from the `proxy.ts` matcher. |
+| `/auth/callback` | Route Handler (`GET`) | Google/Supabase OAuth callback — exchanges the `code` for a session, then redirects to `next` (default `/`, validated against open redirects). Excluded from the `proxy.ts` matcher. |
 | `/todo` | Page (Server Component) | Minimal protected page — shows the signed-in user's email and a logout button. Guarded by `proxy.ts` and re-checks the session itself. |
 
 Route guarding (redirect rules, session refresh) lives in root `proxy.ts` — see
@@ -23,7 +24,7 @@ Route guarding (redirect rules, session refresh) lives in root `proxy.ts` — se
 ## Auth methods
 
 Google OAuth is the only sign-in method — `signInWithGoogle()` in `app/login/actions.ts` calls
-`supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: "<origin>/auth/callback?next=/todo" } })`
+`supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: "<origin>/auth/callback?next=/" } })`
 and redirects the browser to the URL Supabase returns. There is no email/password fallback; a
 dev-only email/password sign-in used during initial local testing was removed once Google OAuth
 was verified end-to-end (see `docs/project-changelog.md` → 2026-07-21 entry).
@@ -66,7 +67,7 @@ npm run dev                    # Next.js dev server on :3000
 
 ## Related docs
 
-- `docs/system-architecture.md` — full auth flow (login → callback → session → /todo), proxy.ts
+- `docs/system-architecture.md` — full auth flow (login → callback → session → /), proxy.ts
   guard details, OAuth callback hardening, session/cookie model.
 - `docs/project-changelog.md` — 2026-07-20 entry for this feature; 2026-07-21 entry for the
   dev email/password fallback removal.

@@ -1,6 +1,6 @@
 # Phase 03 — Track A: Floating Action Button
 
-**Track:** A (UI) · **Priority:** Medium · **Status:** Not started · **Parallel-safe:** no blocks to/from Track B.
+**Track:** A (UI) · **Priority:** Medium · **Status:** Complete · **Parallel-safe:** no blocks to/from Track B.
 
 ## MoMorph refs
 - FAB collapsed: https://momorph.ai/files/9ypp4enmFmdK3YAFJLIu6C/screens/_hphd32jN2

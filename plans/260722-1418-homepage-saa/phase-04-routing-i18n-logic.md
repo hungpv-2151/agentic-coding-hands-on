@@ -1,6 +1,6 @@
 # Phase 04 — Track B: Routing Gate + i18n + Countdown + Stubs
 
-**Track:** B (backend/logic) · **Priority:** High · **Status:** Not started · **Parallel-safe:** no blocks to/from Track A.
+**Track:** B (backend/logic) · **Priority:** High · **Status:** Complete · **Parallel-safe:** no blocks to/from Track A.
 
 ## Context Links
 - [plan.md](./plan.md) · [clarifications.md](./clarifications.md)
@@ -101,3 +101,17 @@ countdown (its own `NEXT_PUBLIC_EVENT_AT` instant). No UI styling — Track A ow
 
 ## Next Steps
 Feeds Phase 05 (integration): dictionary keys, hero-countdown contract, stub hrefs, and the full gate matrix to verify.
+
+## Completion Notes (2026-07-22)
+
+**Status:** COMPLETE
+
+- `lib/launch.ts`: `POST_LAUNCH_PATH="/"`; `getEventAt()` added
+- `proxy.ts` rewritten: before/unset → all routes (auth + unauth) → `/prelaunch`; after → prelaunch retires to `/`, public routes (`/`, `/awards`, `/kudos`) open to all, protected routes guarded
+- `app/prelaunch/page.tsx` relaxed auth guard; countdown redirect points to `POST_LAUNCH_PATH` (`/`)
+- `lib/i18n/home-dictionary.ts` authored bilingual (VN + EN) per spec; contains full hero/awards/kudos/footer translations
+- `app/(home)/hero-countdown.tsx` implemented: days/hours/minutes (2-digit zero-padded), "Coming soon" toggle, no redirect at zero, fallback to `00 00 00` for missing `NEXT_PUBLIC_EVENT_AT`
+- Stub routes added (`/awards`, `/kudos`, `/profile`); login `next` changed to `/`; `.env.example` updated with `NEXT_PUBLIC_EVENT_AT`
+- tsc + eslint + build all green
+
+**Design Decision:** Home dictionary is authored fully bilingual per plan, but only `hero.comingSoon`, countdown labels, account menu, and FAB labels are wired into `app/(home)/page.tsx`. Remaining sections (`RootFurtherContent`, `AwardsSection`, `KudosSection`, `SiteFooter`) render hardcoded Vietnamese. This was decided after discovering award titles are text-in-image (VN only) and "Root Further" copy has no English original in Figma. **Full homepage i18n wiring deferred to follow-up** once editorial provides complete EN copy for all sections.

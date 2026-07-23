@@ -1,29 +1,20 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/utils/supabase/server";
 import { getLaunchAt, getLaunchStatus, POST_LAUNCH_PATH } from "@/lib/launch";
 import { getPrelaunchMessages } from "@/lib/i18n/prelaunch-dictionary";
 import { Countdown } from "./countdown";
 
 /**
- * /prelaunch — countdown gate shown while the configured launch instant is
- * still in the future. Requires an authenticated session, same as /todo.
+ * /prelaunch — the whole-site gate shown while the configured launch instant is
+ * still in the future. It blocks EVERYONE (authenticated or not — no session
+ * required), so this page renders without an auth check.
  *
- * - "after"  → the event already started, retire this route in favor of /todo.
+ * - "after"  → the site is open; retire this route in favor of the homepage.
  * - "unset"  → NEXT_PUBLIC_LAUNCH_AT missing/unparseable; per clarifications.md
  *              there is no bespoke design for this state (MoMorph 403 screen
  *              T3e_iS9PCL has no specs yet), so it renders a plain fallback.
  * - "before" → render the countdown screen.
  */
 export default async function PrelaunchPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/login");
-  }
-
   const { t } = await getPrelaunchMessages();
   const status = getLaunchStatus();
 

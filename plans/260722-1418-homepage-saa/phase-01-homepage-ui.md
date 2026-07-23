@@ -1,6 +1,6 @@
 # Phase 01 — Track A: Homepage Sections UI
 
-**Track:** A (UI) · **Priority:** High · **Status:** Not started · **Parallel-safe:** no blocks to/from Track B.
+**Track:** A (UI) · **Priority:** High · **Status:** Complete · **Parallel-safe:** no blocks to/from Track B.
 
 ## MoMorph refs
 - Homepage: https://momorph.ai/files/9ypp4enmFmdK3YAFJLIu6C/screens/i87tDx10uM

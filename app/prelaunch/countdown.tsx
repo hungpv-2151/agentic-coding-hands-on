@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Montserrat } from "next/font/google";
+import { POST_LAUNCH_PATH } from "@/lib/launch";
 
 // Figma spec (node 2268:35127 "Countdown - Prelaunch page") uses Montserrat
 // 700 for the title + unit labels. Loaded here (module scope of this file)
@@ -106,8 +107,8 @@ function TimeUnit({ value, label }: { value: string; label: string }) {
 
 /**
  * Full-screen countdown for /prelaunch. Ticks every second; once
- * `launchAtMs` has passed it redirects to /todo exactly once. Falls back to
- * all-zero digits (no redirect) if `launchAtMs` is not a finite number.
+ * `launchAtMs` has passed it redirects to the homepage exactly once. Falls
+ * back to all-zero digits (no redirect) if `launchAtMs` is not a finite number.
  */
 export function Countdown({
   launchAtMs,
@@ -129,7 +130,7 @@ export function Countdown({
       setParts(toTimeParts(remaining));
       if (Number.isFinite(remaining) && remaining <= 0 && !hasRedirected.current) {
         hasRedirected.current = true;
-        router.replace("/todo");
+        router.replace(POST_LAUNCH_PATH);
       }
     };
 

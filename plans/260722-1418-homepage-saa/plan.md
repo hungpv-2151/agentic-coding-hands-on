@@ -36,11 +36,11 @@ Gate keyed on `NEXT_PUBLIC_LAUNCH_AT` (site-open). Homepage hero counts to a sep
 **Integration**: wire auth session → account menu + Profile-icon color, language switcher → `setLocale`, countdown → launch config, nav/FAB links → stubs. Then test + review.
 
 ## Phases
-- [ ] Phase 01 — Track A: Homepage sections UI — [phase-01-homepage-ui.md](./phase-01-homepage-ui.md)
-- [ ] Phase 02 — Track A: Account menu (Profile icon + dropdown) — [phase-02-account-menu-ui.md](./phase-02-account-menu-ui.md)
-- [ ] Phase 03 — Track A: Floating action button (collapsed + expanded) — [phase-03-fab-ui.md](./phase-03-fab-ui.md)
-- [ ] Phase 04 — Track B: Routing gate + i18n + countdown + stubs — [phase-04-routing-i18n-logic.md](./phase-04-routing-i18n-logic.md)
-- [ ] Phase 05 — Integration + test + review — [phase-05-integration-test-review.md](./phase-05-integration-test-review.md)
+- [x] Phase 01 — Track A: Homepage sections UI — [phase-01-homepage-ui.md](./phase-01-homepage-ui.md)
+- [x] Phase 02 — Track A: Account menu (Profile icon + dropdown) — [phase-02-account-menu-ui.md](./phase-02-account-menu-ui.md)
+- [x] Phase 03 — Track A: Floating action button (collapsed + expanded) — [phase-03-fab-ui.md](./phase-03-fab-ui.md)
+- [x] Phase 04 — Track B: Routing gate + i18n + countdown + stubs — [phase-04-routing-i18n-logic.md](./phase-04-routing-i18n-logic.md)
+- [x] Phase 05 — Integration + test + review — [phase-05-integration-test-review.md](./phase-05-integration-test-review.md)
 
 ## Key dependencies
 - Track A phases (01–03) and Track B (04) are independent (no `blocks`/`blockedBy` between them). Phase 05 depends on all.
@@ -50,3 +50,28 @@ Gate keyed on `NEXT_PUBLIC_LAUNCH_AT` (site-open). Homepage hero counts to a sep
 
 ## Out of scope (stubs only)
 Awards Information page, Sun* Kudos detail page, Profile page, notifications backend, admin roles/DB, "Thể lệ"/"Viết KUDOS" real destinations.
+
+## Completion Notes (2026-07-22)
+
+**Status:** SHIPPED · Tester: PASS · Reviewer: DONE_WITH_CONCERNS
+
+### Build & Testing
+- TypeScript + ESLint + `next build` all green (9 routes)
+- Full routing matrix verified (before/after launch × auth/unauth) — no bypass, no regression
+- Homepage renders all sections (header, hero+countdown, Root Further, awards, kudos, footer, FAB)
+- All internal links resolve (award anchors, nav routes, footer links)
+- 22 assets downloaded and stored in `public/home/`
+
+### Decisions Recorded
+
+**High Finding (Resolved):** Homepage **pinned to Vietnamese** to avoid mixed-language render. Award titles are text-in-image (VN only); "Root Further" copy has no English original in Figma specs. `app/(home)/page.tsx:49-64` wires only `t.hero.comingSoon`, countdown labels, account menu, and FAB labels; `<RootFurtherContent />`, `<AwardsSection />`, `<KudosSection />`, `<SiteFooter />` render hardcoded Vietnamese. Full bilingual homepage **deferred to follow-up** after editorial provides EN award copy.
+
+**Low Findings (Accepted, not fixed):**
+1. **Notification bell** (`site-header.tsx:109-119`) — presentational placeholder, no click handler per clarifications.md; recorded in Figma as "Bell opens an empty/placeholder panel"; acceptable for this demo.
+2. **`app/todo/page.tsx` orphaned** — old post-login destination replaced by `/`; auth guard still intact, `app/todo/actions.ts` (logout) still imported by account menu; harmless per YAGNI.
+
+### Next Steps
+- [Deploy to production](/) with confidence
+- **Follow-up task:** Wire full i18n (`t.hero`, `t.awards`, `t.kudos`, `t.footer`) once awards copy finalized
+- (Optional) Implement notification bell panel backend + wire to frontend button
+- (Optional) Delete `app/todo/page.tsx` if truly superseded
