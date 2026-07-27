@@ -29,7 +29,7 @@ export function KudosSection({
     <section className="mx-auto max-w-[1224px] px-6 py-10 sm:px-10 lg:px-9">
       {/* mm:3390:10349 / mm:I3390:10349;313:8416 */}
       <div className="relative flex w-full items-center overflow-hidden rounded-2xl bg-kudos-panel p-10 sm:p-16">
-        <Image src="/home/kudos-bg.png" alt="" fill sizes="1120px" className="object-cover" />
+        <Image src="/assets/images/kudos-bg.png" alt="" fill sizes="1120px" className="object-cover" />
 
         {/* mm:I3390:10349;313:8419 */}
         <div className={`${montserrat.className} relative z-10 flex max-w-[457px] flex-col gap-8`}>
@@ -56,7 +56,7 @@ export function KudosSection({
 
         {/* mm:I3390:10349;329:2948 */}
         <Image
-          src="/home/kudos-logo.svg"
+          src="/assets/icons/kudos-logo.svg"
           alt="Sun* Kudos"
           width={364}
           height={74}

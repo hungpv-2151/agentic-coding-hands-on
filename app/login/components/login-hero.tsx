@@ -21,7 +21,7 @@ export function LoginHero({ title, subtitle, tagline, children }: LoginHeroProps
     <main className="relative z-10 flex flex-1 items-center px-6 py-16 sm:px-10 lg:px-[144px]">
       <div className="flex max-w-[496px] flex-col items-start gap-10 lg:gap-20">
         <Image
-          src="/login/root-further-logo.png"
+          src="/assets/images/root-further-logo.png"
           alt={title}
           width={451}
           height={200}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { montserrat } from "@/styles/fonts";
+import { IconUserProfile } from "@/components/icons";
 import type { AccountMenuLabels } from "@/types/account";
 
 // Header account control (Figma: Dropdown-profile, screen z4sCl3_Qtk).
@@ -60,21 +61,11 @@ function ChevronIcon({ className }: { className?: string }) {
   );
 }
 
-/** Simple user/profile glyph for the collapsed header control (both states share this shape). */
-function ProfileGlyph({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3.75a3.375 3.375 0 1 1 0 6.75 3.375 3.375 0 0 1 0-6.75ZM12 20.25a8.23 8.23 0 0 1-5.94-2.53c.72-2.16 3.16-3.72 5.94-3.72s5.22 1.56 5.94 3.72a8.23 8.23 0 0 1-5.94 2.53Z" />
-    </svg>
-  );
-}
+// Corner profile control: bronze-bordered square button, 10px padding, 4px
+// radius. The glyph reuses the shared `IconUserProfile` (currentColor) so the
+// same shape tints white when logged out and gold (#FAE287) when logged in.
+const TRIGGER_CLASS =
+  "inline-flex items-center justify-center rounded border border-bronze p-[10px] transition-colors hover:bg-white/10";
 
 /** One row inside the dropdown panel — pixel-matches the Figma list-item variants. */
 function MenuItem({
@@ -139,12 +130,8 @@ export function AccountMenu({
 
   if (!isAuthenticated) {
     return (
-      <Link
-        href={loginHref}
-        aria-label={labels.profile}
-        className="flex h-6 w-6 items-center justify-center text-white transition-opacity hover:opacity-80"
-      >
-        <ProfileGlyph className="h-6 w-6" />
+      <Link href={loginHref} aria-label={labels.profile} className={`${TRIGGER_CLASS} text-white`}>
+        <IconUserProfile className="h-6 w-6" />
       </Link>
     );
   }
@@ -157,10 +144,10 @@ export function AccountMenu({
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((value) => !value)}
-        className="flex h-6 w-6 items-center justify-center transition-opacity hover:opacity-80"
+        className={TRIGGER_CLASS}
         style={{ color: GOLD }}
       >
-        <ProfileGlyph className="h-6 w-6" />
+        <IconUserProfile className="h-6 w-6" />
       </button>
 
       {open && (

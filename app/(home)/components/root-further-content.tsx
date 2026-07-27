@@ -29,13 +29,13 @@ export function RootFurtherContent({
 }: RootFurtherContentProps) {
   return (
     // mm:3204:10152
-    <section className={`${montserrat.className} mx-auto flex max-w-[1152px] flex-col items-center gap-8 px-6 py-16 sm:px-10 lg:px-26`}>
+    <section className={`${montserrat.className} z-0 mx-auto flex max-w-[1152px] flex-col items-center gap-8 px-6 py-16 sm:px-10 lg:px-26`}>
       {/* mm:3204:10153 */}
       <div className="relative h-[134px] w-[290px]">
         {/* mm:3204:10155 */}
-        <Image src="/home/root-text.png" alt="Root" width={189} height={67} className="absolute left-[51px] top-0" />
+        <Image src="/assets/images/root-text.png" alt="Root" width={189} height={67} className="absolute left-[51px] top-0" />
         {/* mm:3204:10154 */}
-        <Image src="/home/further-text.png" alt="Further" width={290} height={67} className="absolute left-0 top-[67px]" />
+        <Image src="/assets/images/further-text.png" alt="Further" width={290} height={67} className="absolute left-0 top-[67px]" />
       </div>
 
       {/* mm:5001:14827 */}

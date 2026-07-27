@@ -131,7 +131,7 @@ export function Countdown({
     <main className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-ink">
       <div className="pointer-events-none absolute inset-0 z-0">
         <Image
-          src="/prelaunch/countdown-background.png"
+          src="/assets/images/countdown-background.png"
           alt=""
           fill
           priority

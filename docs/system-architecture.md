@@ -22,11 +22,12 @@ was removed and split across four new root folders shared by every screen:
 
 | Folder | Contents |
 |---|---|
-| `components/` | Shared, variant-driven UI: `site-header.tsx` / `site-footer.tsx` (`variant: "login" \| "home"`), `locale-switcher.tsx`, `language-selector.tsx`, `icons.tsx`. Consumed by both `app/login/page.tsx` and `app/(home)/page.tsx`. |
+| `components/` | Shared, variant-driven UI: `site-header.tsx` / `site-footer.tsx` (`variant: "login" \| "home"`), `site-nav.tsx` (shared active-nav-link highlighting, added 2026-07-27), `locale-switcher.tsx`, `language-selector.tsx`, `icons.tsx`. Consumed by both `app/login/page.tsx` and `app/(home)/page.tsx`. |
 | `locales/{vi,en}/{login,home,prelaunch}.json` | Raw VN/EN string tables (data only), one JSON file per screen per locale. Loaded and typed by `utils/i18n.ts`. |
 | `styles/` | `theme.css` — Tailwind v4 `@theme` design tokens (named colors like `bg-ink`, `text-gold`, replacing prior inline arbitrary values). `fonts.ts` — shared `next/font` instances (`montserrat`, `montserratAlternates`, `geistSans`, `geistMono`), consolidating what were previously 9 separate module-scope font loads into one. |
-| `types/` | Domain types: `i18n.ts`, `navigation.ts`, `launch.ts`, `countdown.ts`, `awards.ts`, `account.ts`, `fab.ts`. |
+| `types/` | Domain types: `i18n.ts`, `launch.ts`, `countdown.ts`, `awards.ts`, `account.ts`, `fab.ts`. (`navigation.ts` was deleted 2026-07-27 — dead code; the nav-item type now lives as `SiteNavItem`, exported from `components/site-nav.tsx`.) |
 | `utils/` | `i18n.ts` (locale JSON loaders + `getLocale()`), `launch.ts` (site-open gate / ceremony countdown helpers, moved from `lib/launch.ts`), `locale-actions.ts` (the `setLocale` Server Action), alongside the pre-existing `utils/supabase/{client,server}.ts`. |
+| `public/assets/{images,icons}` | Shared static assets, consolidated 2026-07-27 — every raster image lives in `public/assets/images/`, every SVG in `public/assets/icons/`. Replaces the prior per-screen split (`public/{home,login,prelaunch}/`, now gone); all code references use `/assets/...` paths. |
 
 `lib/` no longer exists in this repo.
 
@@ -39,7 +40,8 @@ was removed and split across four new root folders shared by every screen:
 | Server client | `utils/supabase/server.ts` | `createServerClient` for Server Components / Server Actions / Route Handlers, backed by `await cookies()` (Next 16 async API). |
 | OAuth callback | `app/auth/callback/route.ts` | Exchanges Google's `code` for a session via `exchangeCodeForSession`, then redirects to `next` (validated, defaults to `/`). |
 | Server actions | `app/login/actions.ts` | `signInWithGoogle` (starts OAuth, the only sign-in method; `redirectTo` now carries `next=/`). `setLocale` moved to `utils/locale-actions.ts` (writes `NEXT_LOCALE` cookie). |
-| Shared header/footer | `components/site-header.tsx`, `components/site-footer.tsx` | Variant-driven (`variant: "login" \| "home"`), consumed by both `app/login/page.tsx` and `app/(home)/page.tsx` — one component pair instead of separate per-screen headers/footers. Language control in both variants is `components/locale-switcher.tsx`. |
+| Shared header/footer | `components/site-header.tsx`, `components/site-footer.tsx` | Variant-driven (`variant: "login" \| "home"`), consumed by both `app/login/page.tsx` and `app/(home)/page.tsx` — one component pair instead of separate per-screen headers/footers. Language control in both variants is `components/locale-switcher.tsx`. Nav-link rendering and active-route highlighting are delegated to `components/site-nav.tsx` (see next row) rather than duplicated in each. |
+| Shared active nav | `components/site-nav.tsx` | Client component (`usePathname()`); exact-match (`pathname === item.href`) decides the active link, shared by both header (`variant: "header"` — gold text + underline + glow) and footer (`variant: "footer"` — `bg-gold/10` pill + glow) instead of each duplicating a (previously buggy, always-truthy) inline check. Exports the `SiteNavItem` type — replaces the deleted `types/navigation.ts`. |
 | Homepage | `app/(home)/page.tsx` + `app/(home)/components/*` | Public SAA 2025 homepage (Figma "Homepage SAA"): shared header (logo/nav/bell/`LocaleSwitcher`/account menu), hero with a ticking ceremony countdown, "Root Further" content, award cards, Sun* Kudos block, shared footer, floating action button. Vietnamese-only this iteration — see `utils/i18n.ts` / `locales/{vi,en}/home.json`. |
 | Ceremony countdown | `app/(home)/hero-countdown.tsx` | Client component; ticks every second toward `NEXT_PUBLIC_EVENT_AT` (epoch ms passed from the server); holds at `00:00:00` and hides once passed. |
 | Public stubs | `app/awards/page.tsx`, `app/kudos/page.tsx` | "Coming soon" placeholders (`app/coming-soon.tsx`) linked from the homepage nav/CTAs/cards. Public routes, no auth check. |
@@ -181,10 +183,11 @@ The guard checks the site-open gate first, then per-route auth — there is no l
   solution. `locales/{vi,en}/login.json` covers the login screen, `locales/{vi,en}/prelaunch.json`
   the `/prelaunch` countdown/403 fallback, `locales/{vi,en}/home.json` the homepage (nav, hero,
   account menu, footer).
-- The homepage itself pins to `vi` unconditionally (`app/(home)/page.tsx` uses
-  `homeMessages.vi` directly, not `getHomeMessages()`) — some editorial content (award titles baked
-  into images, the "Root Further" copy) has no EN translation yet, so honoring the `NEXT_LOCALE`
-  cookie would produce a mixed-language page. Full bilingual support is deferred.
+- As of 2026-07-27, `app/(home)/page.tsx` calls `getHomeMessages()` (previously pinned to
+  `homeMessages.vi` unconditionally) — the `NEXT_LOCALE` cookie now drives header nav/account menu,
+  hero, awards, kudos, "Root Further" content, footer, and the FAB. Award-name graphics still have
+  no EN translation (the titles are baked into images), so those remain Vietnamese-only regardless
+  of locale — bilingual parity is not yet 100%, but the page is no longer forced to `vi`.
 
 ## Site-open gate vs. homepage ceremony countdown (two separate instants)
 
@@ -225,15 +228,18 @@ homepage is still ticking down to a later `EVENT_AT`.
 
 ## Homepage (`app/(home)/*`)
 
-- Public route (`/`) once the site is open — Figma "Homepage SAA" (node `2167:9026`), Vietnamese
-  only this iteration. Composed of a server shell (`page.tsx`) around presentational components
-  under `app/(home)/components/`: `hero-section.tsx` (ROOT FURTHER hero + `hero-countdown.tsx`
-  ceremony countdown + CTAs), `root-further-content.tsx`, `awards-section.tsx` (6 award cards via
-  `award-card.tsx`), `kudos-section.tsx`, `account-menu.tsx`, and `floating-action-button.tsx`.
-  Header and footer (`components/site-header.tsx` / `components/site-footer.tsx`, `variant="home"`)
-  are shared with `/login` rather than homepage-local — see "Project layout" and "Components"
-  above. Design tokens come from `styles/theme.css` (`@theme` named colors, e.g. `bg-ink`,
-  `text-gold`) and fonts from the shared `styles/fonts.ts` instances.
+- Public route (`/`) once the site is open — Figma "Homepage SAA" (node `2167:9026`). Composed of
+  a server shell (`page.tsx`) around presentational components under `app/(home)/components/`:
+  `hero-section.tsx` (ROOT FURTHER hero + `hero-countdown.tsx` ceremony countdown + CTAs),
+  `root-further-content.tsx`, `awards-section.tsx` (6 award cards via `award-card.tsx`),
+  `kudos-section.tsx`, `account-menu.tsx`, and `floating-action-button.tsx`. Header and footer
+  (`components/site-header.tsx` / `components/site-footer.tsx`, `variant="home"`) are shared with
+  `/login` rather than homepage-local, and both delegate nav rendering/active-highlighting to
+  `components/site-nav.tsx` — see "Project layout" and "Components" above. Design tokens come from
+  `styles/theme.css` (`@theme` named colors, e.g. `bg-ink`, `text-gold`) and fonts from the shared
+  `styles/fonts.ts` instances. Locale is threaded via `getHomeMessages()` (see "i18n" above) —
+  award-name graphics are the one piece still Vietnamese-only. Static assets (images/icons) load
+  from `public/assets/{images,icons}/`.
 - `page.tsx` re-checks `auth.getUser()` server-side to drive session-aware UI (notification bell,
   `account-menu.tsx` sign-in/profile/logout state) — the homepage itself needs no auth check to
   render, since it's a public route.

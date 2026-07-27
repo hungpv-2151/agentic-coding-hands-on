@@ -19,6 +19,8 @@ interface HeroSectionProps {
   countdownSlot?: React.ReactNode;
   aboutAwardsHref?: string;
   aboutKudosHref?: string;
+  aboutAwardsLabel?: string;
+  aboutKudosLabel?: string;
 }
 
 const DEFAULT_EVENT_INFO: EventInfo = {
@@ -42,13 +44,15 @@ export function HeroSection({
   countdownSlot,
   aboutAwardsHref = "/awards",
   aboutKudosHref = "/kudos",
+  aboutAwardsLabel = "ABOUT AWARDS",
+  aboutKudosLabel = "ABOUT KUDOS",
 }: HeroSectionProps) {
   return (
     // mm:2167:9030
     <section className={`${montserrat.className} relative`}>
       {/* mm:2167:9027 + mm:2167:9029 */}
       <div className="pointer-events-none absolute inset-x-0 -top-20 z-0 h-[1392px] overflow-hidden">
-        <Image src="/home/hero-keyvisual-bg.png" alt="" fill priority sizes="100vw" className="object-cover" />
+        <Image src="/assets/images/hero-keyvisual-bg.png" alt="" fill priority sizes="100vw" className="object-cover" />
         <div
           className="absolute inset-0"
           style={{ background: "linear-gradient(12deg, #00101A 23.7%, rgba(0,18,29,0.46) 38.34%, rgba(0,19,32,0) 48.92%)" }}
@@ -57,7 +61,7 @@ export function HeroSection({
 
       <div className="relative z-10 mx-auto flex max-w-[1224px] flex-col gap-10 px-6 py-24 sm:px-10 lg:px-9">
         {/* mm:2167:9032 */}
-        <Image src="/home/root-further-logo.png" alt="Root Further" width={451} height={200} priority className="h-auto w-[280px] sm:w-[360px] lg:w-[451px]" />
+        <Image src="/assets/images/root-further-logo.png" alt="Root Further" width={451} height={200} priority className="h-auto w-[280px] sm:w-[360px] lg:w-[451px]" />
 
         <div className="flex flex-col gap-4">
           {/* mm:2167:9036 */}
@@ -91,7 +95,7 @@ export function HeroSection({
             href={aboutAwardsHref}
             className="flex items-center gap-2 rounded-lg bg-gold px-6 py-4 text-[22px] font-bold leading-7 text-ink transition-colors duration-200 hover:bg-white"
           >
-            ABOUT AWARDS
+            {aboutAwardsLabel}
             <IconArrowUpRight width={24} height={24} />
           </Link>
           {/* mm:2167:9064 */}
@@ -99,7 +103,7 @@ export function HeroSection({
             href={aboutKudosHref}
             className="flex items-center gap-2 rounded-lg border border-bronze bg-gold/10 px-6 py-4 text-[22px] font-bold leading-7 text-white transition-colors duration-200 hover:bg-gold/20"
           >
-            ABOUT KUDOS
+            {aboutKudosLabel}
             <IconArrowUpRight width={24} height={24} />
           </Link>
         </div>

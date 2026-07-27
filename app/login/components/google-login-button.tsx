@@ -38,7 +38,7 @@ export function GoogleLoginButton({
           />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element -- small static vector icon
-          <img src="/login/google-icon.svg" alt="" width={24} height={24} aria-hidden="true" />
+          <img src="/assets/icons/google-icon.svg" alt="" width={24} height={24} aria-hidden="true" />
         )}
       </button>
       {error ? (

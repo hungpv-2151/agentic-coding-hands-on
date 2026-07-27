@@ -23,7 +23,7 @@ export default async function LoginPage({
     <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-ink">
       <div className="pointer-events-none absolute inset-0 z-0">
         <Image
-          src="/login/hero-artwork.png"
+          src="/assets/images/hero-artwork.png"
           alt=""
           fill
           priority

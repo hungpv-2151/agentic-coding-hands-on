@@ -9,7 +9,15 @@ import type { AwardCardData } from "@/types/awards";
  * glow background (`award-bg.png`) across every card; only the overlaid
  * award-name graphic, title, and description differ per award.
  */
-export function AwardCard({ title, description, nameImageSrc, nameImageWidth, nameImageHeight, href }: AwardCardData) {
+export function AwardCard({
+  title,
+  description,
+  nameImageSrc,
+  nameImageWidth,
+  nameImageHeight,
+  href,
+  detail = "Chi tiết",
+}: AwardCardData & { detail?: string }) {
   return (
     // mm:2167:9075 (component instance, repeated per award)
     <div className="flex w-full max-w-[336px] flex-col items-start gap-6">
@@ -19,7 +27,7 @@ export function AwardCard({ title, description, nameImageSrc, nameImageWidth, na
         style={{ boxShadow: "0 4px 4px 0 rgba(0,0,0,0.25), 0 0 6px 0 #FAE287" }}
       >
         {/* mm:I2167:9075;214:1019;81:2442 */}
-        <Image src="/home/award-bg.png" alt="" fill sizes="336px" className="object-cover" />
+        <Image src="/assets/images/award-bg.png" alt="" fill sizes="336px" className="object-cover" />
         {/* mm:I2167:9075;214:666;10:951 */}
         <Image
           src={nameImageSrc}
@@ -40,7 +48,7 @@ export function AwardCard({ title, description, nameImageSrc, nameImageWidth, na
           href={href}
           className="flex items-center gap-1 py-4 text-base font-medium leading-6 tracking-[0.15px] text-white transition-colors duration-200 hover:text-gold"
         >
-          Chi tiết
+          {detail}
           <IconArrowUpRight width={24} height={24} />
         </Link>
       </div>

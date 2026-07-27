@@ -1,8 +1,9 @@
 import { createClient } from "@/utils/supabase/server";
-import { getLocale, homeMessages } from "@/utils/i18n";
+import { getHomeMessages } from "@/utils/i18n";
 import { getEventAt } from "@/utils/launch";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import type { SiteNavItem } from "@/components/site-nav";
 import { HeroSection } from "./components/hero-section";
 import { RootFurtherContent } from "./components/root-further-content";
 import { AwardsSection } from "./components/awards-section";
@@ -12,11 +13,10 @@ import { FloatingActionButton } from "./components/floating-action-button";
 
 /**
  * SAA 2025 homepage (`/`, Figma "Homepage SAA" node 2167:9026). Public after
- * launch (the proxy gate opens `/` to everyone once the site is live). This
- * server component supplies the live pieces the presentational shell leaves as
- * seams: the ticking hero countdown (NEXT_PUBLIC_EVENT_AT), the auth-aware
- * account menu, and the floating action button. Editorial/image sections keep
- * their Figma-accurate Vietnamese content.
+ * launch. This server component reads the active locale (NEXT_LOCALE cookie) and
+ * threads the localized string bundle through every section, so switching
+ * VN⇄EN in the header re-renders the page in that language. Award-name graphics
+ * keep their baked-in Vietnamese (no EN raster exists).
  */
 export default async function HomePage() {
   const supabase = await createClient();
@@ -25,17 +25,14 @@ export default async function HomePage() {
   } = await supabase.auth.getUser();
   const isAuthenticated = Boolean(user);
 
-  // Homepage ships Vietnamese-only this iteration. The dictionary carries an EN
-  // bundle, but the award titles are VN text baked into images and the "Root
-  // Further" editorial has no EN copy, so a clean EN page isn't achievable yet.
-  // Pinning to `vi` avoids a mixed-language page when the shared NEXT_LOCALE
-  // cookie is set to "en" elsewhere (e.g. /login). Swap to getHomeMessages()
-  // once the homepage is fully bilingual.
-  const t = homeMessages.vi;
+  const { locale, t } = await getHomeMessages();
   const eventAt = getEventAt();
-  // LocaleSwitcher itself is locale-agnostic — the flag/label it shows still
-  // needs the real cookie value even while the body copy stays pinned to `vi`.
-  const locale = await getLocale();
+
+  const navLinks: SiteNavItem[] = [
+    { label: t.nav.about, href: "/" },
+    { label: t.nav.awards, href: "/awards" },
+    { label: t.nav.kudos, href: "/kudos" },
+  ];
 
   return (
     // mm:2167:9026
@@ -43,12 +40,23 @@ export default async function HomePage() {
       <SiteHeader
         variant="home"
         locale={locale}
+        navLinks={navLinks}
         hasNotification={isAuthenticated}
         isAuthenticated={isAuthenticated}
+        accountLabels={t.account}
       />
       <main className="flex flex-1 flex-col">
         <HeroSection
           comingSoonLabel={t.hero.comingSoon}
+          eventInfo={{
+            dateLabel: `${t.hero.timeLabel} `,
+            date: t.hero.timeValue,
+            locationLabel: t.hero.placeLabel,
+            location: t.hero.placeValue,
+            livestreamNote: t.hero.livestream,
+          }}
+          aboutAwardsLabel={t.hero.aboutAwards}
+          aboutKudosLabel={t.hero.aboutKudos}
           countdownSlot={
             <HeroCountdown
               eventAtMs={eventAt?.getTime() ?? null}
@@ -57,11 +65,32 @@ export default async function HomePage() {
             />
           }
         />
-        <RootFurtherContent />
-        <AwardsSection />
-        <KudosSection />
+        <RootFurtherContent
+          paragraphOne={t.rootFurther.paragraphOne}
+          quote={t.rootFurther.quote}
+          paragraphTwo={t.rootFurther.paragraphTwo}
+        />
+        <AwardsSection
+          caption={t.awards.caption}
+          title={t.awards.title}
+          detail={t.awards.detail}
+          cards={t.awards.cards}
+        />
+        <KudosSection
+          eyebrow={t.kudos.label}
+          title={t.kudos.title}
+          description={`${t.kudos.badge}\n${t.kudos.description}`}
+          ctaLabel={t.kudos.detail}
+        />
       </main>
-      <SiteFooter variant="home" copyright={t.footer.copyright} />
+      <SiteFooter
+        variant="home"
+        navLinks={[
+          ...navLinks,
+          { label: t.nav.generalStandards, href: "/general-standards" },
+        ]}
+        copyright={t.footer.copyright}
+      />
       <FloatingActionButton labels={t.fab} />
     </div>
   );

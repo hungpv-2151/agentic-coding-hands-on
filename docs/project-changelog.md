@@ -2,6 +2,47 @@
 
 All notable changes to this project are recorded here, most recent first.
 
+## 2026-07-27
+
+### refactor: shared active-nav component, homepage i18n threading, asset consolidation
+
+Branch: `feat/homepage-saa` (pending commit)
+
+- Fixed the header/footer active-nav-link bug (an always-truthy `link.href ? ... : ...` check never
+  fell to the inactive branch) by extracting active-link detection into a new shared client
+  component, `components/site-nav.tsx` (`usePathname()`, exact-match `pathname === item.href`),
+  used by both `site-header.tsx` and `site-footer.tsx`. Header active state: gold text + underline +
+  text-shadow glow. Footer active state: `bg-gold/10` pill + white text + `box-shadow: 0 0 6px 0
+  rgba(250,226,135,1), 0 4px 4px 0 rgba(0,0,0,.25)`. Deleted the now-dead `types/navigation.ts` —
+  the nav-item type lives as `SiteNavItem`, exported from `site-nav.tsx` itself. Footer also dropped
+  a VN-only duplicate `/awards` link.
+- Homepage i18n threading: `app/(home)/page.tsx` now calls `getHomeMessages()` instead of pinning to
+  `homeMessages.vi` — the `NEXT_LOCALE` cookie now drives header nav/account menu, hero, awards,
+  kudos, "Root Further" content, footer, and the FAB. New `rootFurther` copy (VN + EN) added to
+  `types/i18n.ts` and `locales/{vi,en}/home.json`. Award-name graphics remain Vietnamese-only (baked
+  into images, no EN raster exists) — the unconditional `vi` pin is gone, but bilingual parity isn't
+  yet 100%.
+- Asset consolidation: all raster images moved to `public/assets/images/`, all SVGs to
+  `public/assets/icons/` — replacing the prior split across `public/{home,login,prelaunch}/`. Three
+  byte-identical duplicate files were flattened; every code reference was rewritten to `/assets/...`.
+  Added `user-profile-icon.svg`; the shared `IconUserProfile` glyph (`components/icons.tsx`) is now
+  used by the account-menu profile button.
+- Header right-cluster reordered to Notice → Language → Profile (16px gap); account-menu profile
+  button restyled (`border-bronze`, `p-[10px]`, `rounded`), white when signed out / `#FAE287` when
+  signed in.
+- Verified: `tsc --noEmit`, `eslint`, and `next build` all pass; adversarial review found 0
+  Critical/High findings.
+
+**Impact:** UI fix + refactor, no routing or gate changes. Active-nav highlighting now actually
+works (previously a no-op bug on both header and footer); homepage nav/hero/etc. now respect the
+locale cookie instead of always rendering Vietnamese; every image/icon reference's path changed.
+
+**Docs:** `docs/system-architecture.md` updated — Project layout table (new `site-nav.tsx`, dropped
+`navigation.ts`, new `public/assets/{images,icons}` row), Components table (shared header/footer row
+now covers `site-nav.tsx`), i18n section and Homepage section (homepage no longer pins to `vi`).
+`docs/features/login.md` not touched — no nav/asset references there to update; its pre-existing
+`/todo` staleness note (see the 2026-07-22 entry below) is unrelated and still open.
+
 ## 2026-07-23
 
 ### refactor: shared header/footer + layered project reorganization

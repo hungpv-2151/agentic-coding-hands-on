@@ -9,8 +9,8 @@ const LOCALE_LABEL: Record<Locale, string> = {
 };
 
 const LOCALE_FLAG: Record<Locale, string> = {
-  vi: "/login/vn-flag.svg",
-  en: "/login/en-flag.svg",
+  vi: "/assets/icons/vn-flag.svg",
+  en: "/assets/icons/en-flag.svg",
 };
 
 const LOCALE_OPTIONS: Locale[] = ["vi", "en"];
@@ -58,7 +58,7 @@ export function LanguageSelector({ locale, onChange = () => {} }: LanguageSelect
         </span>
         {/* eslint-disable-next-line @next/next/no-img-element -- small static vector icon */}
         <img
-          src="/login/chevron-down.svg"
+          src="/assets/icons/chevron-down.svg"
           alt=""
           width={24}
           height={24}

@@ -21,6 +21,7 @@ export interface HomeMessages {
     about: string;
     awards: string;
     kudos: string;
+    generalStandards: string;
   };
   localeLabel: string;
   hero: {
@@ -51,6 +52,11 @@ export interface HomeMessages {
     badge: string;
     description: string;
     detail: string;
+  };
+  rootFurther: {
+    paragraphOne: string;
+    quote: string;
+    paragraphTwo: string;
   };
   footer: {
     copyright: string;
