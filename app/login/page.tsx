@@ -1,9 +1,9 @@
 import Image from "next/image";
-import { LoginHeader } from "./components/login-header";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import { LoginHero } from "./components/login-hero";
-import { LoginFooter } from "./components/login-footer";
 import { GoogleSignIn } from "./google-signin";
-import { getLoginMessages } from "@/lib/i18n/login-dictionary";
+import { getLoginMessages } from "@/utils/i18n";
 
 /**
  * SAA 2025 Login screen. Strings resolve from the NEXT_LOCALE cookie (VN/EN)
@@ -20,10 +20,10 @@ export default async function LoginPage({
   const authError = error === "oauth" ? t.authError : undefined;
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#00101A]">
+    <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-ink">
       <div className="pointer-events-none absolute inset-0 z-0">
         <Image
-          src="/login/hero-artwork.png"
+          src="/assets/images/hero-artwork.png"
           alt=""
           fill
           priority
@@ -46,11 +46,11 @@ export default async function LoginPage({
         />
       </div>
 
-      <LoginHeader locale={locale} />
+      <SiteHeader variant="login" locale={locale} />
       <LoginHero title={t.title} subtitle={t.subtitle} tagline={t.tagline}>
         <GoogleSignIn label={t.loginWithGoogle} error={authError} />
       </LoginHero>
-      <LoginFooter text={t.copyright} />
+      <SiteFooter variant="login" copyright={t.copyright} />
     </div>
   );
 }

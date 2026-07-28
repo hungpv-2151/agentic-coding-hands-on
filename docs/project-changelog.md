@@ -2,6 +2,122 @@
 
 All notable changes to this project are recorded here, most recent first.
 
+## 2026-07-27
+
+### refactor: shared active-nav component, homepage i18n threading, asset consolidation
+
+Branch: `feat/homepage-saa` (pending commit)
+
+- Fixed the header/footer active-nav-link bug (an always-truthy `link.href ? ... : ...` check never
+  fell to the inactive branch) by extracting active-link detection into a new shared client
+  component, `components/site-nav.tsx` (`usePathname()`, exact-match `pathname === item.href`),
+  used by both `site-header.tsx` and `site-footer.tsx`. Header active state: gold text + underline +
+  text-shadow glow. Footer active state: `bg-gold/10` pill + white text + `box-shadow: 0 0 6px 0
+  rgba(250,226,135,1), 0 4px 4px 0 rgba(0,0,0,.25)`. Deleted the now-dead `types/navigation.ts` —
+  the nav-item type lives as `SiteNavItem`, exported from `site-nav.tsx` itself. Footer also dropped
+  a VN-only duplicate `/awards` link.
+- Homepage i18n threading: `app/(home)/page.tsx` now calls `getHomeMessages()` instead of pinning to
+  `homeMessages.vi` — the `NEXT_LOCALE` cookie now drives header nav/account menu, hero, awards,
+  kudos, "Root Further" content, footer, and the FAB. New `rootFurther` copy (VN + EN) added to
+  `types/i18n.ts` and `locales/{vi,en}/home.json`. Award-name graphics remain Vietnamese-only (baked
+  into images, no EN raster exists) — the unconditional `vi` pin is gone, but bilingual parity isn't
+  yet 100%.
+- Asset consolidation: all raster images moved to `public/assets/images/`, all SVGs to
+  `public/assets/icons/` — replacing the prior split across `public/{home,login,prelaunch}/`. Three
+  byte-identical duplicate files were flattened; every code reference was rewritten to `/assets/...`.
+  Added `user-profile-icon.svg`; the shared `IconUserProfile` glyph (`components/icons.tsx`) is now
+  used by the account-menu profile button.
+- Header right-cluster reordered to Notice → Language → Profile (16px gap); account-menu profile
+  button restyled (`border-bronze`, `p-[10px]`, `rounded`), white when signed out / `#FAE287` when
+  signed in.
+- Verified: `tsc --noEmit`, `eslint`, and `next build` all pass; adversarial review found 0
+  Critical/High findings.
+
+**Impact:** UI fix + refactor, no routing or gate changes. Active-nav highlighting now actually
+works (previously a no-op bug on both header and footer); homepage nav/hero/etc. now respect the
+locale cookie instead of always rendering Vietnamese; every image/icon reference's path changed.
+
+**Docs:** `docs/system-architecture.md` updated — Project layout table (new `site-nav.tsx`, dropped
+`navigation.ts`, new `public/assets/{images,icons}` row), Components table (shared header/footer row
+now covers `site-nav.tsx`), i18n section and Homepage section (homepage no longer pins to `vi`).
+`docs/features/login.md` not touched — no nav/asset references there to update; its pre-existing
+`/todo` staleness note (see the 2026-07-22 entry below) is unrelated and still open.
+
+## 2026-07-23
+
+### refactor: shared header/footer + layered project reorganization
+
+Branch: `feat/homepage-saa` (pending commit)
+
+- Whole-codebase structural reorg, **zero behavior change**: `lib/` deleted and split into four
+  new root folders — `components/` (shared, variant-driven `site-header.tsx` / `site-footer.tsx`,
+  `locale-switcher.tsx`, `language-selector.tsx`, `icons.tsx`), `locales/{vi,en}/{login,home,prelaunch}.json`
+  (raw i18n string tables), `styles/` (`theme.css` Tailwind v4 `@theme` design tokens, `fonts.ts`
+  shared `next/font` instances), `types/` (domain types), and `utils/` (`i18n.ts` loaders,
+  `launch.ts`, `locale-actions.ts`, alongside the existing `utils/supabase/`).
+- `/login` and `/` now render from the **same** `components/site-header.tsx` /
+  `components/site-footer.tsx` (`variant: "login" | "home"`) instead of separate per-screen
+  headers/footers; the homepage's static language button is now the same functional
+  `LocaleSwitcher` used on login (homepage body copy stays Vietnamese-only, unchanged).
+- Inline arbitrary Tailwind colors swapped to named `@theme` tokens (value-identical); 9
+  module-scope Montserrat font loads consolidated into one shared `styles/fonts.ts` instance.
+- Verified: `tsc --noEmit`, `eslint`, and `next build` all green; reviewer APPROVE-WITH-NITS.
+
+**Impact:** refactor only — no route, gate, or rendering behavior changed. Purely file-location
+and de-duplication.
+
+**Docs:** `docs/system-architecture.md` updated (new "Project layout" section documenting the
+root folders; component table, i18n section, and launch-gate references repointed from `lib/*` to
+`components/`, `locales/`, `styles/`, `types/`, `utils/`). `docs/features/login.md` updated
+(i18n source path only).
+
+## 2026-07-22
+
+### feat: SAA 2025 public homepage + site-open gate rewrite
+
+Branch: `feat/homepage-saa` (pending commit)
+
+- New public homepage at `/` (`app/(home)/page.tsx` + `app/(home)/components/*`), built from
+  MoMorph/Figma ("Homepage SAA", node `2167:9026`): header (logo/nav/notification bell/locale
+  switcher/account menu), hero (ROOT FURTHER + a ticking ceremony countdown + CTAs), "Root Further"
+  editorial content, 6 award cards, Sun* Kudos block, footer, and a floating action button.
+  Vietnamese-only this iteration (`lib/i18n/home-dictionary.ts`) — full bilingual support deferred,
+  some editorial content (award titles baked into images, "Root Further" copy) has no EN
+  translation yet.
+- New env var `NEXT_PUBLIC_EVENT_AT` — the awards-ceremony instant the homepage hero counts down
+  to. **Separate from** `NEXT_PUBLIC_LAUNCH_AT` (the site-open gate): the site can be open while the
+  ceremony countdown is still ticking toward a later date. `getEventAt()` added to `lib/launch.ts`;
+  documented in `.env.example`.
+- New public stub routes `/awards`, `/kudos` ("coming soon", `app/coming-soon.tsx`) and an
+  auth-guarded stub `/profile`, all linked from the new homepage.
+- **Gate model rewritten** (`proxy.ts`, `lib/launch.ts`) — this changes prior login/prelaunch
+  behavior from the 2026-07-21 entry below:
+  - **Before** `NEXT_PUBLIC_LAUNCH_AT`: `/prelaunch` now blocks the **entire site for everyone**,
+    authenticated or not — every route redirects there, including `/login` (previously the
+    countdown itself required a session; now it renders with no auth check at all, since it has to
+    block signed-out visitors too).
+  - **After** launch: `/prelaunch` retires and redirects to `/` (was `/todo`); `/`, `/awards`, and
+    `/kudos` are public; `/login` is reachable; every other route requires a session as before.
+    `POST_LAUNCH_PATH` changed `/todo` → `/`.
+  - Post-login destination (OAuth callback's default `next`, and `signInWithGoogle`'s `redirectTo`)
+    changed `/todo` → `/`. `/todo` itself is untouched and still reachable by a signed-in user who
+    navigates there directly — it's just no longer where anyone gets sent automatically.
+- `app/prelaunch/page.tsx` auth guard removed (renders for signed-out visitors now);
+  `app/prelaunch/countdown.tsx` redirects to `/` at zero (was `/todo`).
+
+**Impact:** behavior change to every route via the rewritten gate — pre-launch now shuts out
+`/login` entirely (not just protected routes), and the post-launch/post-login landing page moved
+from `/todo` to `/`. `/todo` itself is unchanged and still works as a direct, signed-in-only page.
+
+**Docs:** `docs/system-architecture.md` updated (routing/gate sections rewritten for the two-instant
+model + public homepage + stub routes; a new "Site-open gate vs. homepage ceremony countdown"
+section documents the `LAUNCH_AT`/`EVENT_AT` split). `docs/features/login.md` was **not** updated in
+this pass — it still describes `/todo` as the default post-login destination and needs a follow-up;
+`docs/system-architecture.md` is the current source of truth for post-login routing in the interim.
+
+**Verification:** see `plans/reports/tester-260722-1621-saa-homepage-verification.md` and
+`plans/reports/reviewer-260722-homepage-saa-routing-i18n.md`.
+
 ## 2026-07-21
 
 ### feat: pre-launch countdown gate

@@ -3,13 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Montserrat } from "next/font/google";
-
-// Figma spec (node 2268:35127 "Countdown - Prelaunch page") uses Montserrat
-// 700 for the title + unit labels. Loaded here (module scope of this file)
-// so the class stays scoped to the countdown screen without touching the
-// shared root layout.
-const montserrat = Montserrat({ weight: "700", subsets: ["latin", "vietnamese"] });
+import { montserrat } from "@/styles/fonts";
+import { POST_LAUNCH_PATH } from "@/utils/launch";
+import type { TimeParts } from "@/types/countdown";
 
 const MS_PER_MINUTE = 60_000;
 const MS_PER_HOUR = 60 * MS_PER_MINUTE;
@@ -23,13 +19,6 @@ interface CountdownProps {
   hoursLabel: string;
   minutesLabel: string;
   secondsLabel: string;
-}
-
-interface TimeParts {
-  days: string;
-  hours: string;
-  minutes: string;
-  seconds: string;
 }
 
 /** Zero-pad to at least 2 digits; never truncates (days can exceed 99). */
@@ -59,7 +48,7 @@ function DigitBox({ digit }: { digit: string }) {
   return (
     <div className="relative flex h-30.75 w-19.25 shrink-0 items-center justify-center">
       <div
-        className="absolute inset-0 rounded-xl border-[0.75px] border-[#FFEA9E] opacity-50 backdrop-blur-[25px]"
+        className="absolute inset-0 rounded-xl border-[0.75px] border-gold opacity-50 backdrop-blur-[25px]"
         style={{
           background:
             "linear-gradient(180deg, #FFFFFF 0%, rgba(255,255,255,0.10) 100%)",
@@ -106,8 +95,8 @@ function TimeUnit({ value, label }: { value: string; label: string }) {
 
 /**
  * Full-screen countdown for /prelaunch. Ticks every second; once
- * `launchAtMs` has passed it redirects to /todo exactly once. Falls back to
- * all-zero digits (no redirect) if `launchAtMs` is not a finite number.
+ * `launchAtMs` has passed it redirects to the homepage exactly once. Falls
+ * back to all-zero digits (no redirect) if `launchAtMs` is not a finite number.
  */
 export function Countdown({
   launchAtMs,
@@ -129,7 +118,7 @@ export function Countdown({
       setParts(toTimeParts(remaining));
       if (Number.isFinite(remaining) && remaining <= 0 && !hasRedirected.current) {
         hasRedirected.current = true;
-        router.replace("/todo");
+        router.replace(POST_LAUNCH_PATH);
       }
     };
 
@@ -139,10 +128,10 @@ export function Countdown({
   }, [launchAtMs, router]);
 
   return (
-    <main className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#00101A]">
+    <main className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-ink">
       <div className="pointer-events-none absolute inset-0 z-0">
         <Image
-          src="/prelaunch/countdown-background.png"
+          src="/assets/images/countdown-background.png"
           alt=""
           fill
           priority

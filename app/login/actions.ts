@@ -1,9 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { headers, cookies } from "next/headers";
+import { headers } from "next/headers";
 import { createClient } from "@/utils/supabase/server";
-import { LOCALE_COOKIE, type Locale } from "@/lib/i18n/login-dictionary";
 
 /**
  * Start the Google OAuth flow. Supabase returns a URL to Google's consent
@@ -16,7 +15,7 @@ export async function signInWithGoogle() {
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: `${origin}/auth/callback?next=/todo` },
+    options: { redirectTo: `${origin}/auth/callback?next=/` },
   });
 
   if (error || !data?.url) {
@@ -24,14 +23,4 @@ export async function signInWithGoogle() {
   }
 
   redirect(data.url);
-}
-
-/** Persist the UI locale in the NEXT_LOCALE cookie. */
-export async function setLocale(locale: Locale) {
-  const store = await cookies();
-  store.set(LOCALE_COOKIE, locale, {
-    path: "/",
-    maxAge: 60 * 60 * 24 * 365,
-    sameSite: "lax",
-  });
 }

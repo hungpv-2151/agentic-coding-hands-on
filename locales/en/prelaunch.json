@@ -1,0 +1,9 @@
+{
+  "countdownTitle": "Event starts in",
+  "days": "DAYS",
+  "hours": "HOURS",
+  "minutes": "MINUTES",
+  "seconds": "SECONDS",
+  "forbiddenTitle": "403 — Forbidden",
+  "forbiddenBody": "The event time has not been configured. Please contact an administrator."
+}

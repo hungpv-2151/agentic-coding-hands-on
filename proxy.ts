@@ -1,13 +1,20 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { LAUNCH_PATH, POST_LAUNCH_PATH, getLaunchStatus } from "@/lib/launch";
+import { LAUNCH_PATH, POST_LAUNCH_PATH, getLaunchStatus } from "@/utils/launch";
 
 // Next.js 16 renamed `middleware` → `proxy`. This runs on the Node.js runtime.
-// It refreshes the Supabase session on every navigation and enforces the
-// pre-launch gate: before the event starts, signed-in users are confined to
-// the countdown page; once it starts, the countdown is retired.
+// It refreshes the Supabase session on every navigation and enforces the gate:
+//   - Before the site opens (NEXT_PUBLIC_LAUNCH_AT in the future), /prelaunch
+//     blocks the ENTIRE site for everyone — authenticated or not. Every other
+//     route redirects to /prelaunch; /login is not reachable yet.
+//   - After it opens, /prelaunch retires to the homepage. The homepage and its
+//     public stubs render for everyone; /login is reachable; all other routes
+//     require a session. See plans/260722-1418-homepage-saa.
 
+// The login screen. Reachable only after the site opens.
 const AUTH_ROUTES = ["/login"];
+// Routes anyone may view once the site is open (no session required).
+const PUBLIC_ROUTES = ["/", "/awards", "/kudos"];
 
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
@@ -50,29 +57,35 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isAuthRoute = matchesRoute(pathname, AUTH_ROUTES);
   const isPrelaunch = matchesRoute(pathname, [LAUNCH_PATH]);
-
-  // Signed out: only the login screen is reachable; everything else → /login.
-  if (!user) {
-    if (isAuthRoute) return supabaseResponse;
-    return redirectPreservingCookies(request, "/login", supabaseResponse);
-  }
-
-  // Signed in below. The launch gate decides where they may go.
+  const isPublic = matchesRoute(pathname, PUBLIC_ROUTES);
   const status = getLaunchStatus();
 
-  if (status === "after") {
-    // Event is live: the countdown page is retired and login bounces to the
-    // app. All other routes render normally.
-    if (isPrelaunch || isAuthRoute) {
-      return redirectPreservingCookies(request, POST_LAUNCH_PATH, supabaseResponse);
-    }
+  // Before the site opens ("before"/"unset"): /prelaunch blocks the whole site
+  // for everyone. Only /prelaunch renders ("unset" → its 403 fallback); every
+  // other route — including / and /login — bounces to the countdown.
+  if (status !== "after") {
+    if (isPrelaunch) return supabaseResponse;
+    return redirectPreservingCookies(request, LAUNCH_PATH, supabaseResponse);
+  }
+
+  // Site is open. The countdown page is retired → homepage.
+  if (isPrelaunch) {
+    return redirectPreservingCookies(request, POST_LAUNCH_PATH, supabaseResponse);
+  }
+
+  // A signed-in user has no reason to sit on /login → send them home.
+  if (user && isAuthRoute) {
+    return redirectPreservingCookies(request, POST_LAUNCH_PATH, supabaseResponse);
+  }
+
+  // Public routes (homepage + public stubs) and /login render for everyone.
+  if (isPublic || isAuthRoute) {
     return supabaseResponse;
   }
 
-  // status "before" or "unset": confine the user to the countdown page.
-  // ("unset" → the page itself renders the 403 configuration fallback.)
-  if (!isPrelaunch) {
-    return redirectPreservingCookies(request, LAUNCH_PATH, supabaseResponse);
+  // Everything else is protected: no session → /login.
+  if (!user) {
+    return redirectPreservingCookies(request, "/login", supabaseResponse);
   }
   return supabaseResponse;
 }

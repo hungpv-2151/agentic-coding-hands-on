@@ -1,0 +1,61 @@
+{
+  "nav": {
+    "about": "About SAA 2025",
+    "awards": "Awards Information",
+    "kudos": "Sun* Kudos",
+    "generalStandards": "General Standards"
+  },
+  "localeLabel": "EN",
+  "hero": {
+    "title": "ROOT FURTHER",
+    "comingSoon": "Coming soon",
+    "days": "DAYS",
+    "hours": "HOURS",
+    "minutes": "MINUTES",
+    "seconds": "SECONDS",
+    "timeLabel": "Time:",
+    "timeValue": "26/12/2025",
+    "placeLabel": "Venue:",
+    "placeValue": "Âu Cơ Art Center",
+    "livestream": "Broadcast live via Livestream",
+    "aboutAwards": "ABOUT AWARDS",
+    "aboutKudos": "ABOUT KUDOS"
+  },
+  "awards": {
+    "caption": "Sun* annual awards 2025",
+    "title": "Award System",
+    "subtitle": "Categories are awarded to the TOP most outstanding people.",
+    "detail": "Details",
+    "cards": [
+      { "slug": "top-talent", "title": "Top Talent", "description": "Honoring the top individuals excelling across every dimension" },
+      { "slug": "top-project", "title": "Top Project", "description": "Honoring outstanding projects with standout revenue results" },
+      { "slug": "top-project-leader", "title": "Top Project Leader", "description": "Honoring inspiring leaders who drive breakthrough projects" },
+      { "slug": "best-manager", "title": "Best Manager", "description": "Honoring capable managers who lead their teams well" },
+      { "slug": "signature-2025-creator", "title": "Signature 2025 - Creator", "description": "Honoring capable managers who lead their teams well" },
+      { "slug": "mvp", "title": "MVP (Most Valuable Person)", "description": "Honoring capable managers who lead their teams well" }
+    ]
+  },
+  "kudos": {
+    "label": "Recognition movement",
+    "title": "Sun* Kudos",
+    "badge": "NEW IN SAA 2025",
+    "description": "A movement to recognize and thank colleagues — launched for the first time in November 2025, encouraging Sunners to share recognition and thanks on the system announced by the organizers. This becomes reference material for the Heads Council when selecting award recipients.",
+    "detail": "Details"
+  },
+  "rootFurther": {
+    "paragraphOne": "Faced with the storm-fast changes of the AI era and ever-rising demands from customers, Sun* has chosen a strategy of diversifying capabilities — not only striving to be the elite in our field, but aiming for a higher goal, one where every Sunner is a “problem-solver”: an expert at resolving every issue and finding answers to every challenge of our projects, customers and society.\nInspired by this diversity of capability, the ability to grow flexibly, and the spirit of digging deep to break through in the AI era, “Root Further” was chosen as the official theme of the Sun* Annual Awards 2025.\nBeyond its surface meaning, “Root Further” is the journey on which we keep reaching farther, rooting deeper, and touching the hidden “geological” layers to keep surviving, rising, and nurturing the ever-burning passion for creating value that defines Sun* people. Borrowing the image of roots that endlessly drive into the earth, forcing their way through each layer of “sediment” to absorb what is most essential, Sun* people are likewise “absorbing” nutrients from the era and the market's challenges to renew ourselves every day, expand our capabilities, and firmly “take root” in the AI era — a wholly new geological layer, complex and unpredictable, yet brimming with potential and opportunity.",
+    "quote": " “A tree with deep roots fears no storm”\n (English proverb)",
+    "paragraphTwo": "In the face of a storm, only trees with strong enough roots can stand firm. An organization of individuals confident in their diverse capabilities — ready to create, to embrace challenges, and to master change — is one that not only stands steady amid upheaval but also harnesses every advantage and conquers the challenges of the times. More than the name of a new chapter in our organization's growth, “Root Further” is also an encouragement for each of us to dare to believe in ourselves, dare to dig deep, unlock all our potential, dare to break our limits, and dare to become the most versatile and outstanding version of ourselves. Because in the AI era, diverse capability and harnessing the power of the times are the prerequisites for lasting endurance.\nNo one can foretell how many mysterious “geological” layers still lie hidden deep in the “ground” of the technology industry and the modern market. We only know that once “Root Further” has become our rooted spirit, we will feel no fear — but rather grow more eager before any uncharted territory on the road ahead. For we always believe that within those very boundless realms lie countless wonders and chances to rise."
+  },
+  "footer": {
+    "copyright": "Copyright © 2025 Sun*"
+  },
+  "account": {
+    "profile": "Profile",
+    "logout": "Log out"
+  },
+  "fab": {
+    "rules": "Rules",
+    "writeKudos": "Write KUDOS"
+  }
+}

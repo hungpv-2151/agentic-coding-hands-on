@@ -29,7 +29,7 @@
 !.claude/settings.json
 .mind.*
 mind.*
-plans/**/*
+# plans/**/*
 
 # debug
 npm-debug.log*

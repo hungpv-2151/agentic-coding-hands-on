@@ -1,0 +1,22 @@
+{
+  "score": 9.6,
+  "criticalCount": 0,
+  "decision": "SEALED",
+  "acceptanceCovered": [
+    "login and home render pixel-identical to before: bg, z-index, padding, fonts, nav preserved — reviewer diffed components/site-header.tsx and site-footer.tsx against the git-show originals: z-30/z-20/z-10 stacking, padding, fonts, and mm: comments preserved; tester Playwright render confirmed both pages",
+    "homepage language switcher opens the VN/EN dropdown and sets the NEXT_LOCALE cookie plus refreshes while the homepage body stays Vietnamese — LocaleSwitcher wired in both variants; tester confirmed dropdown opens on both pages; setLocale/getLocale logic byte-identical to pre-refactor; home page still renders homeMessages.vi body",
+    "all color token swaps are value-identical and no arbitrary color literals remain across app and components — reviewer cross-checked every styles/theme.css token against the original hex/rgba (incl. kudos-panel #0f0f0f); grep gate for [# color literals returns empty",
+    "lib/ is deleted with no @/lib imports remaining and tsc, lint, and build all pass — lib/ and 7 superseded files removed; grep @/lib empty; npx tsc --noEmit, npm run lint, npm run build all exit 0"
+  ],
+  "regressionChecked": [
+    "/login page render + language switcher (Playwright)",
+    "/ home page render + header nav/bell/account + language switcher (Playwright)",
+    "prelaunch, awards, kudos, profile consumers rewired to @/utils/i18n + @/utils/launch (tsc + build)",
+    "proxy.ts edge-runtime import switched to @/utils/launch (next build edge middleware compiled)",
+    "NEXT_LOCALE cookie read/write path unchanged vs pre-refactor (setLocale/getLocale logic identical)"
+  ],
+  "contractStatus": "PASS",
+  "refuted": [],
+  "unproven": [],
+  "reachableRegressions": []
+}
