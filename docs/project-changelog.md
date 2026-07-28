@@ -2,6 +2,49 @@
 
 All notable changes to this project are recorded here, most recent first.
 
+## 2026-07-28
+
+### feat: "Thể lệ" (Rules) panel
+
+Branch: `feat/homepage-saa` (pending commit)
+
+- New shared modal panel showing the Kudos programme rules (MoMorph screen `b1Filzi9i6`, Figma
+  node `3204:6051`): three sections — Hero badge tiers for Kudos receivers
+  (`components/rules-hero-tier-list.tsx`), the 6 collectible icons for Kudos senders
+  (`components/rules-badge-grid.tsx`), and "Kudos Quốc Dân" — plus a footer offering "Đóng" and
+  "Viết KUDOS" (`components/rules-panel-footer.tsx`). Assembled by `components/rules-panel.tsx`
+  and typed by the new `types/rules.ts` (`RulesPanelContent`, `RulesHeroTier`, `RulesBadge`).
+  Badge/hero-tier artwork is keyed by `slug` into `BADGE_ART`/`HERO_ART` maps in the respective
+  components; a locale entry whose `slug` has no map entry renders the caption without artwork.
+- The homepage floating action button's "Thể lệ" option (`app/(home)/components/floating-action-button.tsx`)
+  changed from a dead `href="#"` link to a real button raising `onRulesClick`; its local icon copies
+  were replaced by the shared `IconClose`/`IconPen` (`components/icons.tsx`). A new
+  `app/(home)/components/home-floating-actions.tsx` owns the panel's open/close state so
+  `app/(home)/page.tsx` stays a server component while still threading localized copy from
+  `getHomeMessages()` down as `rulesContent`.
+- New `utils/use-modal-dialog.ts` (`useModalDialog`) — **first modal-dialog primitive in this
+  codebase**: wires `role="dialog"`/`aria-modal` semantics, Escape-to-close, body-scroll lock, and
+  focus move-in/trap/restore-on-unmount onto a ref. `RulesPanel` is the first consumer; intended to
+  be reused by future modals rather than each reimplementing focus/scroll handling.
+- New `rules` copy block in `locales/{vi,en}/home.json`, typed in `types/i18n.ts`, flowing through
+  the existing `getHomeMessages()` pipeline — no new i18n mechanism.
+- **First test infrastructure in this repo:** Vitest + React Testing Library + jsdom
+  (`vitest.config.ts`, `vitest.setup.ts`), scoped to `{app,components,utils,types,styles}/**/*.{test,spec}.{ts,tsx}`
+  (excludes `.claude/**` so the agent kit's own Node test scripts aren't swept in). New npm scripts
+  `test` (`vitest run`), `test:watch` (`vitest`), `test:ui` (`vitest --ui`), `test:coverage`
+  (`vitest --coverage`). 43 tests passing, covering the rules panel components plus dialog a11y
+  behavior (`components/rules-panel-a11y.test.tsx`).
+
+**Impact:** additive — new modal panel + first reusable dialog primitive + first test harness for
+the repo. No routing or gate changes; one pre-existing dead link (`href="#"`) on the FAB became a
+real interactive control.
+
+**Docs:** `docs/system-architecture.md` updated — Project layout table (test infra scripts,
+`utils/use-modal-dialog.ts`), Components table (new Rules panel row), and a new "Modal dialogs"
+subsection under Homepage documenting `useModalDialog` as the shared pattern for future modals.
+`docs/features/` — no new per-feature doc added this pass (see `docs/features/login.md`'s existing
+scope; this feature is homepage-owned, not a standalone route/screen with its own env/setup story).
+
 ## 2026-07-27
 
 ### refactor: shared active-nav component, homepage i18n threading, asset consolidation
