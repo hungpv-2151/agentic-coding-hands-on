@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { montserrat } from "@/styles/fonts";
+import { IconClose, IconPen } from "@/components/icons";
 import type { FloatingActionButtonLabels } from "@/types/fab";
 
 const GOLD = "#FFEA9E";
@@ -11,32 +12,9 @@ const RED = "#D4271D";
 interface FloatingActionButtonProps {
   /** Button copy. Defaults to the Figma copy so the component previews standalone. */
   labels?: FloatingActionButtonLabels;
-  rulesHref?: string;
+  /** Opens the shared "Thể lệ" panel (MoMorph b1Filzi9i6). */
+  onRulesClick: () => void;
   writeKudosHref?: string;
-}
-
-/** mm:214:3812 — pen/edit icon, reused by "Viết KUDOS". */
-function PenIcon({ className }: { className?: string }) {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
-      <path
-        d="M20.8067 6.72951C21.1967 6.33951 21.1967 5.68951 20.8067 5.31951L18.4667 2.97951C18.0967 2.58951 17.4467 2.58951 17.0567 2.97951L15.2167 4.80951L18.9667 8.55951M3.09668 16.9395V20.6895H6.84668L17.9067 9.61951L14.1567 5.86951L3.09668 16.9395Z"
-        fill="currentColor"
-      />
-    </svg>
-  );
-}
-
-/** mm:214:3851 — close ("×") icon for the cancel button. */
-function CloseIcon() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M13.4759 12.0972L19.0159 17.6372V19.0972H17.5559L12.0159 13.5572L6.47587 19.0972H5.01587V17.6372L10.5559 12.0972L5.01587 6.55717V5.09717H6.47587L12.0159 10.6372L17.5559 5.09717H19.0159V6.55717L13.4759 12.0972Z"
-        fill="currentColor"
-      />
-    </svg>
-  );
 }
 
 /** mm:214:3752 — Sun* logo mark ("thể lệ" icon), multi-color — kept as-is per design. */
@@ -62,12 +40,16 @@ function SunLogoIcon() {
   );
 }
 
-/** mm:186:1567 — shared gold pill row (icon + label), used by both "Thể lệ" and "Viết KUDOS". */
+/** mm:186:1567 — shared gold pill row styling, used by both "Thể lệ" and "Viết KUDOS". */
+const GOLD_ACTION_CLASS =
+  "flex h-16 items-center gap-2 rounded p-4 text-2xl leading-8 shadow-sm transition-shadow duration-200 ease-out hover:shadow-md";
+
+/** Gold pill rendered as a link ("Viết KUDOS" navigates away). */
 function GoldActionLink({ href, icon, label }: { href: string; icon: React.ReactNode; label: string }) {
   return (
     <a
       href={href}
-      className={`${montserrat.className} flex h-16 items-center gap-2 rounded p-4 text-2xl leading-8 shadow-sm transition-shadow duration-200 ease-out hover:shadow-md`}
+      className={`${montserrat.className} ${GOLD_ACTION_CLASS}`}
       style={{ backgroundColor: GOLD, color: INK }}
     >
       {icon}
@@ -76,17 +58,43 @@ function GoldActionLink({ href, icon, label }: { href: string; icon: React.React
   );
 }
 
+/** Gold pill rendered as a button ("Thể lệ" opens a panel, it does not navigate). */
+function GoldActionButton({
+  onClick,
+  icon,
+  label,
+}: {
+  onClick: () => void;
+  icon: React.ReactNode;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`${montserrat.className} ${GOLD_ACTION_CLASS}`}
+      style={{ backgroundColor: GOLD, color: INK }}
+    >
+      {icon}
+      <span className="whitespace-nowrap">{label}</span>
+    </button>
+  );
+}
+
 /**
  * Homepage floating action button (SAA 2025). Presentational: owns its own
  * open/closed state only — no data fetching, no auth/server-action imports.
  *
  * Collapsed: gold pill with pen icon / "/" / Sun* icon — click expands.
- * Expanded: "Thể lệ" + "Viết KUDOS" gold links stacked above a red close (×)
+ * Expanded: "Thể lệ" + "Viết KUDOS" gold actions stacked above a red close (×)
  * button — click × (or Escape via native focus) collapses back.
+ *
+ * "Thể lệ" is a button, not a link: it raises `onRulesClick` so the owner can
+ * open the shared rules panel (MoMorph b1Filzi9i6) over the current page.
  */
 export function FloatingActionButton({
   labels = { rules: "Thể lệ", writeKudos: "Viết KUDOS" },
-  rulesHref = "#",
+  onRulesClick,
   writeKudosHref = "#",
 }: FloatingActionButtonProps) {
   const [open, setOpen] = useState(false);
@@ -97,8 +105,8 @@ export function FloatingActionButton({
       {open ? (
         // mm:313:9140 — expanded stack (gap 20px, bottom-right aligned).
         <div className="flex flex-col items-end gap-5">
-          <GoldActionLink href={rulesHref} icon={<SunLogoIcon />} label={labels.rules} />
-          <GoldActionLink href={writeKudosHref} icon={<PenIcon />} label={labels.writeKudos} />
+          <GoldActionButton onClick={onRulesClick} icon={<SunLogoIcon />} label={labels.rules} />
+          <GoldActionLink href={writeKudosHref} icon={<IconPen aria-hidden="true" />} label={labels.writeKudos} />
           {/* mm:I313:9140;214:3827 — red circular close button */}
           <button
             type="button"
@@ -108,7 +116,7 @@ export function FloatingActionButton({
             className="flex h-14 w-14 items-center justify-center rounded-full text-white shadow-sm transition-shadow duration-200 ease-out hover:shadow-md"
             style={{ backgroundColor: RED }}
           >
-            <CloseIcon />
+            <IconClose aria-hidden="true" />
           </button>
         </div>
       ) : (
@@ -121,7 +129,7 @@ export function FloatingActionButton({
           className="flex h-16 items-center gap-2 rounded-full p-4 shadow-[0_4px_4px_0_rgba(0,0,0,0.25),0_0_6px_0_#FAE287] transition-shadow duration-200 ease-out hover:shadow-[0_6px_10px_0_rgba(0,0,0,0.3),0_0_8px_0_#FAE287]"
           style={{ backgroundColor: GOLD, color: INK }}
         >
-          <PenIcon />
+          <IconPen aria-hidden="true" />
           {/* mm:I313:9138;214:3839;186:1568 — "/" separator */}
           <span className={`${montserrat.className} text-2xl leading-8`}>/</span>
           {/* mm:I313:9138;214:3839;186:1766 — Sun* logo icon */}

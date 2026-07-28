@@ -1,4 +1,5 @@
 import type { AwardCard } from "./awards";
+import type { RulesPanelContent } from "./rules";
 
 // Core i18n shapes. String tables themselves live in
 // locales/{vi,en}/{login,home,prelaunch}.json — these types describe their
@@ -69,6 +70,7 @@ export interface HomeMessages {
     rules: string;
     writeKudos: string;
   };
+  rules: RulesPanelContent;
 }
 
 export interface PrelaunchMessages {

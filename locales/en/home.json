@@ -27,12 +27,36 @@
     "subtitle": "Categories are awarded to the TOP most outstanding people.",
     "detail": "Details",
     "cards": [
-      { "slug": "top-talent", "title": "Top Talent", "description": "Honoring the top individuals excelling across every dimension" },
-      { "slug": "top-project", "title": "Top Project", "description": "Honoring outstanding projects with standout revenue results" },
-      { "slug": "top-project-leader", "title": "Top Project Leader", "description": "Honoring inspiring leaders who drive breakthrough projects" },
-      { "slug": "best-manager", "title": "Best Manager", "description": "Honoring capable managers who lead their teams well" },
-      { "slug": "signature-2025-creator", "title": "Signature 2025 - Creator", "description": "Honoring capable managers who lead their teams well" },
-      { "slug": "mvp", "title": "MVP (Most Valuable Person)", "description": "Honoring capable managers who lead their teams well" }
+      {
+        "slug": "top-talent",
+        "title": "Top Talent",
+        "description": "Honoring the top individuals excelling across every dimension"
+      },
+      {
+        "slug": "top-project",
+        "title": "Top Project",
+        "description": "Honoring outstanding projects with standout revenue results"
+      },
+      {
+        "slug": "top-project-leader",
+        "title": "Top Project Leader",
+        "description": "Honoring inspiring leaders who drive breakthrough projects"
+      },
+      {
+        "slug": "best-manager",
+        "title": "Best Manager",
+        "description": "Honoring capable managers who lead their teams well"
+      },
+      {
+        "slug": "signature-2025-creator",
+        "title": "Signature 2025 - Creator",
+        "description": "Honoring capable managers who lead their teams well"
+      },
+      {
+        "slug": "mvp",
+        "title": "MVP (Most Valuable Person)",
+        "description": "Honoring capable managers who lead their teams well"
+      }
     ]
   },
   "kudos": {
@@ -56,6 +80,76 @@
   },
   "fab": {
     "rules": "Rules",
+    "writeKudos": "Write KUDOS"
+  },
+  "rules": {
+    "title": "Rules",
+    "receiver": {
+      "heading": "KUDOS RECEIVERS: HERO BADGES FOR A POSITIVE IMPACT",
+      "description": "Based on how many teammates send you Kudos, you earn the matching Hero badge, shown right next to your profile name",
+      "tiers": [
+        {
+          "slug": "new-hero",
+          "name": "New Hero",
+          "condition": "1-4 people sent you Kudos",
+          "description": "The journey of spreading good things begins – the first thank-yous and recognitions have found their way to you."
+        },
+        {
+          "slug": "rising-hero",
+          "name": "Rising Hero",
+          "condition": "5-9 people sent you Kudos",
+          "description": "You are growing in your teammates' hearts through your kindness and dedication."
+        },
+        {
+          "slug": "super-hero",
+          "name": "Super Hero",
+          "condition": "10–20 people sent you Kudos",
+          "description": "You have become a trusted and beloved symbol, always ready to help and remembered by many teammates."
+        },
+        {
+          "slug": "legend-hero",
+          "name": "Legend Hero",
+          "condition": "More than 20 people sent you Kudos",
+          "description": "You have become a legend – someone who left an unforgettable mark on the team through heart and action."
+        }
+      ]
+    },
+    "sender": {
+      "heading": "KUDOS SENDERS: COLLECT ALL 6 ICONS AND RECEIVE A MYSTERY GIFT",
+      "description": "Every Kudos you send is published on the system and collects ❤️ from the Sunner community. For every 5 ❤️, you unlock 1 Secret Box for a chance to receive one of the 6 exclusive SAA icons.",
+      "badges": [
+        {
+          "slug": "revival",
+          "name": "REVIVAL"
+        },
+        {
+          "slug": "touch-of-light",
+          "name": "TOUCH OF LIGHT"
+        },
+        {
+          "slug": "stay-gold",
+          "name": "STAY GOLD"
+        },
+        {
+          "slug": "flow-to-horizon",
+          "name": "FLOW TO HORIZON"
+        },
+        {
+          "slug": "beyond-the-boundary",
+          "name": "BEYOND THE BOUNDARY"
+        },
+        {
+          "slug": "root-further",
+          "name": "ROOT FURTHER"
+        }
+      ],
+      "note": "Sunners who collect all 6 icons will receive a mystery gift from SAA 2025."
+    },
+    "national": {
+      "heading": "NATIONAL KUDOS",
+      "description": "The 5 Kudos with the most ❤️ across Sun* officially become National Kudos and receive a special gift from SAA 2025: Root Further."
+    },
+    "close": "Close",
     "writeKudos": "Write KUDOS"
   }
 }

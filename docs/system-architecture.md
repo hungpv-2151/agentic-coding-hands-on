@@ -26,10 +26,21 @@ was removed and split across four new root folders shared by every screen:
 | `locales/{vi,en}/{login,home,prelaunch}.json` | Raw VN/EN string tables (data only), one JSON file per screen per locale. Loaded and typed by `utils/i18n.ts`. |
 | `styles/` | `theme.css` — Tailwind v4 `@theme` design tokens (named colors like `bg-ink`, `text-gold`, replacing prior inline arbitrary values). `fonts.ts` — shared `next/font` instances (`montserrat`, `montserratAlternates`, `geistSans`, `geistMono`), consolidating what were previously 9 separate module-scope font loads into one. |
 | `types/` | Domain types: `i18n.ts`, `launch.ts`, `countdown.ts`, `awards.ts`, `account.ts`, `fab.ts`. (`navigation.ts` was deleted 2026-07-27 — dead code; the nav-item type now lives as `SiteNavItem`, exported from `components/site-nav.tsx`.) |
-| `utils/` | `i18n.ts` (locale JSON loaders + `getLocale()`), `launch.ts` (site-open gate / ceremony countdown helpers, moved from `lib/launch.ts`), `locale-actions.ts` (the `setLocale` Server Action), alongside the pre-existing `utils/supabase/{client,server}.ts`. |
+| `utils/` | `i18n.ts` (locale JSON loaders + `getLocale()`), `launch.ts` (site-open gate / ceremony countdown helpers, moved from `lib/launch.ts`), `locale-actions.ts` (the `setLocale` Server Action), `use-modal-dialog.ts` (shared modal-dialog behavior hook, added 2026-07-28 — see "Modal dialogs" under Homepage), alongside the pre-existing `utils/supabase/{client,server}.ts`. |
 | `public/assets/{images,icons}` | Shared static assets, consolidated 2026-07-27 — every raster image lives in `public/assets/images/`, every SVG in `public/assets/icons/`. Replaces the prior per-screen split (`public/{home,login,prelaunch}/`, now gone); all code references use `/assets/...` paths. |
 
 `lib/` no longer exists in this repo.
+
+## Test infrastructure (added 2026-07-28)
+
+First test harness in this repo: **Vitest + React Testing Library + jsdom** (`vitest.config.ts`,
+`vitest.setup.ts`), scoped via `include` to `{app,components,utils,types,styles}/**/*.{test,spec}.{ts,tsx}`
+and `exclude`-ing `.claude/**` (the agent kit's own Node test scripts, which don't run under this
+jsdom/React setup). npm scripts: `npm test` (`vitest run`, CI-style single pass), `npm run test:watch`
+(`vitest`, interactive), `npm run test:ui` (`vitest --ui`), `npm run test:coverage` (`vitest --coverage`).
+First tests written against the Rules panel components (`components/rules-*.test.tsx`,
+`app/(home)/components/home-floating-actions.test.tsx`), including a dedicated a11y test
+(`components/rules-panel-a11y.test.tsx`) for the dialog behavior below.
 
 ## Components
 
@@ -43,6 +54,7 @@ was removed and split across four new root folders shared by every screen:
 | Shared header/footer | `components/site-header.tsx`, `components/site-footer.tsx` | Variant-driven (`variant: "login" \| "home"`), consumed by both `app/login/page.tsx` and `app/(home)/page.tsx` — one component pair instead of separate per-screen headers/footers. Language control in both variants is `components/locale-switcher.tsx`. Nav-link rendering and active-route highlighting are delegated to `components/site-nav.tsx` (see next row) rather than duplicated in each. |
 | Shared active nav | `components/site-nav.tsx` | Client component (`usePathname()`); exact-match (`pathname === item.href`) decides the active link, shared by both header (`variant: "header"` — gold text + underline + glow) and footer (`variant: "footer"` — `bg-gold/10` pill + glow) instead of each duplicating a (previously buggy, always-truthy) inline check. Exports the `SiteNavItem` type — replaces the deleted `types/navigation.ts`. |
 | Homepage | `app/(home)/page.tsx` + `app/(home)/components/*` | Public SAA 2025 homepage (Figma "Homepage SAA"): shared header (logo/nav/bell/`LocaleSwitcher`/account menu), hero with a ticking ceremony countdown, "Root Further" content, award cards, Sun* Kudos block, shared footer, floating action button. Vietnamese-only this iteration — see `utils/i18n.ts` / `locales/{vi,en}/home.json`. |
+| Rules panel | `components/rules-panel.tsx` (+ `rules-hero-tier-list.tsx`, `rules-badge-grid.tsx`, `rules-panel-footer.tsx`) | "Thể lệ" (Rules) modal — MoMorph `b1Filzi9i6`, Figma node `3204:6051`. Opened from the homepage FAB's "Thể lệ" button via `app/(home)/components/home-floating-actions.tsx`, which owns the open/close state so `page.tsx` stays a server component. Presentational/controlled: no internal open state, mounted only while open. Content typed by `types/rules.ts`; badge/hero-tier artwork keyed by `slug` into in-component art maps (a slug with no map entry renders caption-only). Uses `utils/use-modal-dialog.ts` — see "Modal dialogs" below. |
 | Ceremony countdown | `app/(home)/hero-countdown.tsx` | Client component; ticks every second toward `NEXT_PUBLIC_EVENT_AT` (epoch ms passed from the server); holds at `00:00:00` and hides once passed. |
 | Public stubs | `app/awards/page.tsx`, `app/kudos/page.tsx` | "Coming soon" placeholders (`app/coming-soon.tsx`) linked from the homepage nav/CTAs/cards. Public routes, no auth check. |
 | Auth-guarded stub | `app/profile/page.tsx` | "Coming soon" placeholder opened from the account menu. Re-checks `auth.getUser()` server-side (defense in depth beyond `proxy.ts`), redirects to `/login` if no session. |
@@ -247,6 +259,19 @@ homepage is still ticking down to a later `EVENT_AT`.
   `app/coming-soon.tsx`) linked from the homepage's nav, CTAs, and award/kudos sections.
   `app/profile/page.tsx` is the same stub but auth-guarded (redirects to `/login` if signed out),
   opened from the account menu.
+
+### Modal dialogs (`utils/use-modal-dialog.ts`, added 2026-07-28)
+
+- First modal-dialog primitive in this repo. `useModalDialog<T>(onClose)` returns a ref to attach
+  to the dialog element; while mounted it wires the behavior `role="dialog"`/`aria-modal="true"`
+  imply: focus moves onto the dialog on mount, Tab/Shift+Tab cycles (traps) focus within it,
+  Escape calls `onClose`, the page behind stops scrolling (`document.body.style.overflow = "hidden"`),
+  and focus returns to whatever was focused before mount on unmount.
+  The hook holds no open/closed state itself — callers mount the dialog only while it should be
+  open (conditional render), matching how `RulesPanel` is used from `home-floating-actions.tsx`.
+- `components/rules-panel.tsx` is the first consumer (the "Thể lệ" panel, see Components table
+  above). Intended as the shared pattern for any future modal/drawer in this codebase rather than
+  each one reimplementing focus-trap/scroll-lock/Escape handling.
 
 ## Related docs
 

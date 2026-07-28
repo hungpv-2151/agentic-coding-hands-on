@@ -52,3 +52,29 @@ export function IconArrowUpRight(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+// mm:I3204:6093;186:2759 (icon-close.svg) — "Đóng" button, mirrors
+// floating-action-button.tsx's local CloseIcon.
+export function IconClose(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" {...props}>
+      <path
+        d="M13.4759 12.0972L19.0159 17.6372V19.0972H17.5559L12.0159 13.5572L6.47587 19.0972H5.01587V17.6372L10.5559 12.0972L5.01587 6.55717V5.09717H6.47587L12.0159 10.6372L17.5559 5.09717H19.0159V6.55717L13.4759 12.0972Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+// mm:I3204:6094;186:1763 (icon-pen.svg) — "Viết KUDOS" button, mirrors
+// floating-action-button.tsx's local PenIcon.
+export function IconPen(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" {...props}>
+      <path
+        d="M20.8067 6.72951C21.1967 6.33951 21.1967 5.68951 20.8067 5.31951L18.4667 2.97951C18.0967 2.58951 17.4467 2.58951 17.0567 2.97951L15.2167 4.80951L18.9667 8.55951M3.09668 16.9395V20.6895H6.84668L17.9067 9.61951L14.1567 5.86951L3.09668 16.9395Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}

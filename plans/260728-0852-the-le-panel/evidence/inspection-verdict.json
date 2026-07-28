@@ -1,0 +1,92 @@
+{
+  "score": 9,
+  "criticalCount": 0,
+  "decision": "SEALED",
+  "acceptanceCovered": [
+    "TC_THELE_GUI_001 panel renders title, description, prize list, 6 badges and both footer buttons -- verified in Chromium at 1440x800: h2 The le, 3 h3 section headings, 6 badge images with captions REVIVAL/TOUCH OF LIGHT/STAY GOLD/FLOW TO HORIZON/BEYOND THE BOUNDARY/ROOT FURTHER, 4 hero tier images, buttons [Dong, Viet KUDOS]; plus rules-panel.test.tsx",
+    "TC_THELE_GUI_002 Dong is secondary outlined with X icon and text, Viet KUDOS is primary gold with pen icon and text -- computed styles read live: Dong border rgb(153,140,95) with 0.1-alpha gold fill, Viet KUDOS bg rgb(255,234,158); icons IconClose/IconPen present; plus rules-panel-footer.test.tsx",
+    "TC_THELE_GUI_003 disabled footer button renders dimmed -- rules-panel-footer.test.tsx asserts disabled:opacity-40 and disabled:pointer-events-none on the native disabled button",
+    "TC_THELE_GUI_004 hover changes color or elevation on both footer buttons -- measured live hover in Chromium: Viet KUDOS bg rgb(255,234,158)->rgb(255,255,255) and box-shadow none->0 4px 10px rgba(0,0,0,0.25); Dong fill 0.1->0.2 alpha and border rgb(153,140,95)->rgb(255,234,158)",
+    "TC_THELE_FUN_001 panel content scrolls when it overflows -- measured live at 800px viewport: scrollHeight 1284 > clientHeight 636, scrollTop reached 648 after scrolling, footer stayed fully visible at 700-760",
+    "TC_THELE_FUN_002 no scrolling occurs when content fits -- measured live at 1800px viewport: scrollHeight 1636 == clientHeight 1636, scrollTop stayed 0",
+    "TC_THELE_FUN_003 Dong closes the panel and restores the previous content -- clicked live: dialog count 1->0 and document.body.style.overflow hidden->empty; Escape and backdrop click also close; plus rules-panel.test.tsx and rules-panel-a11y.test.tsx",
+    "TC_THELE_FUN_004 Viet KUDOS fires its callback -- clicked live: Viet KUDOS handler fired, dialog unmounted as the container wires onWriteKudos to close; plus home-floating-actions.test.tsx",
+    "TC_THELE_FUN_005 disabled footer button rejects clicks -- rules-panel-footer.test.tsx asserts onWriteKudos is not called when disabled; native disabled attribute blocks the click",
+    "panel opens from the floating action button The le option and is not mounted before that -- clicked the FAB then The le live and the dialog appeared; home-floating-actions.test.tsx asserts the panel is absent before the click",
+    "panel copy renders in the active locale for both VN and EN -- live with NEXT_LOCALE=en the panel rendered Rules / KUDOS RECEIVERS / KUDOS SENDERS / NATIONAL KUDOS / Close / Write KUDOS with 6 badges, and Vietnamese by default"
+  ],
+  "regressionChecked": [
+    "homepage renders with zero console errors after the FAB was rewired (checked live)",
+    "FAB collapsed and expanded states still render after its local PenIcon/CloseIcon were replaced by the shared icons (checked live)",
+    "body scroll lock is released on close, so the page behind is not left frozen (measured live: hidden -> empty)",
+    "focus returns to the trigger on unmount (rules-panel-a11y.test.tsx)",
+    "vi and en rules blocks verified structurally identical, 4 tiers and 6 badges each, all slugs present in BADGE_ART/HERO_ART",
+    "full suite re-run after every implementation change: 43/43 green"
+  ],
+  "contractStatus": "PASS",
+  "refuted": [],
+  "unproven": [],
+  "reachableRegressions": [],
+  "findings": [
+    {
+      "severity": "Major",
+      "category": "accessibility",
+      "location": "components/rules-panel.tsx:90",
+      "summary": "Modal drawer had no dialog role, focus management, Escape handler or scroll lock. Fixed via utils/use-modal-dialog.ts.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "Major",
+      "category": "correctness",
+      "location": "components/rules-badge-grid.tsx:44",
+      "summary": "An unmapped badge slug dropped the whole tile silently. Fixed: caption always renders, only the image is omitted.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "Major",
+      "category": "test-integrity",
+      "location": "vitest.config.ts:7",
+      "summary": "Vitest config had no include/exclude and swept .claude/hooks, making npm test red (59 failing files) while the tester reported green. Fixed and re-verified.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "Minor",
+      "category": "tooling",
+      "location": "package.json:8",
+      "summary": "npm test ran vitest in watch mode instead of vitest run. Fixed; test:watch added.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "Minor",
+      "category": "dry",
+      "location": "app/(home)/components/floating-action-button.tsx:5",
+      "summary": "FAB duplicated the shared icon SVG paths. Fixed by importing IconClose/IconPen.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "Minor",
+      "category": "scope",
+      "location": "components/rules-panel.tsx:88",
+      "summary": "Backdrop-click-to-close is not in the MoMorph spec. Kept as modal convention and documented in-code.",
+      "disposition": "Defer"
+    },
+    {
+      "severity": "Minor",
+      "category": "ux",
+      "location": "app/(home)/components/home-floating-actions.tsx:36",
+      "summary": "Viet KUDOS only closes the panel because the KUDOS form (Figma 520:11602) is out of scope per the users decision.",
+      "disposition": "Defer"
+    },
+    {
+      "severity": "Minor",
+      "category": "dead-code",
+      "location": "app/(home)/components/floating-action-button.tsx:98",
+      "summary": "writeKudosHref is still a dead # link. Pre-existing, out of scope, resolves when the KUDOS form lands.",
+      "disposition": "Defer"
+    }
+  ],
+  "riskGate": {
+    "touchesSensitiveArea": false,
+    "signoffRequired": false
+  }
+}

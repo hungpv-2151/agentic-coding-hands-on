@@ -1,0 +1,49 @@
+{
+  "task": "Implement the \"Thể lệ\" (Rules) panel from MoMorph screen b1Filzi9i6 as a shared modal opened from the homepage floating action button, with copy carried through the existing i18n pipeline.",
+  "mode": "takumi interactive, MoMorph two-track (A=UI subagent, B=orchestrator behavior/i18n)",
+  "acceptanceCriteria": [
+    "TC_THELE_GUI_001 panel renders title, description, prize list, 6 badges and both footer buttons",
+    "TC_THELE_GUI_002 Dong is secondary outlined with X icon and text, Viet KUDOS is primary gold with pen icon and text",
+    "TC_THELE_GUI_003 disabled footer button renders dimmed",
+    "TC_THELE_GUI_004 hover changes color or elevation on both footer buttons",
+    "TC_THELE_FUN_001 panel content scrolls when it overflows",
+    "TC_THELE_FUN_002 no scrolling occurs when content fits",
+    "TC_THELE_FUN_003 Dong closes the panel and restores the previous content",
+    "TC_THELE_FUN_004 Viet KUDOS fires its callback",
+    "TC_THELE_FUN_005 disabled footer button rejects clicks",
+    "panel opens from the floating action button The le option and is not mounted before that",
+    "panel copy renders in the active locale for both VN and EN"
+  ],
+  "touchpoints": [
+    "components/rules-panel.tsx",
+    "components/rules-hero-tier-list.tsx",
+    "components/rules-badge-grid.tsx",
+    "components/rules-panel-footer.tsx",
+    "components/icons.tsx",
+    "app/(home)/components/home-floating-actions.tsx",
+    "app/(home)/components/floating-action-button.tsx",
+    "app/(home)/page.tsx",
+    "utils/use-modal-dialog.ts",
+    "types/rules.ts",
+    "types/i18n.ts",
+    "locales/vi/home.json",
+    "locales/en/home.json",
+    "public/assets/images/(10 new badge and hero PNGs)",
+    "vitest.config.ts",
+    "vitest.setup.ts",
+    "package.json"
+  ],
+  "blastRadius": [
+    "homepage / route: FAB now renders inside HomeFloatingActions instead of directly",
+    "FloatingActionButton public props changed: rulesHref removed, onRulesClick added and required",
+    "HomeMessages type gained a required rules key, so both locale bundles must stay in sync",
+    "components/icons.tsx gained IconClose and IconPen, now shared by the FAB and the panel footer",
+    "npm test previously did not exist; it now runs vitest and is scoped away from .claude/hooks"
+  ],
+  "contracts": [
+    "RulesPanel props: content?, onClose, onWriteKudos, writeKudosDisabled?",
+    "RulesPanelContent / RulesHeroTier / RulesBadge in types/rules.ts",
+    "Badge and hero slugs are lookup keys into BADGE_ART and HERO_ART",
+    "9 MoMorph test cases on frame b1Filzi9i6"
+  ]
+}

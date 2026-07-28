@@ -1,0 +1,25 @@
+{
+  "commands": [
+    {
+      "command": "npx tsc --noEmit",
+      "exitCode": 0,
+      "status": "pass",
+      "summary": "typecheck clean, no diagnostics",
+      "ts": "2026-07-28T03:59:59.698Z"
+    },
+    {
+      "command": "npm run lint",
+      "exitCode": 0,
+      "status": "pass",
+      "summary": "eslint clean, 0 problems",
+      "ts": "2026-07-28T03:59:59.698Z"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "status": "pass",
+      "summary": "vitest run: 5 files, 43 tests, all passing",
+      "ts": "2026-07-28T03:59:59.698Z"
+    }
+  ]
+}

@@ -9,7 +9,7 @@ import { RootFurtherContent } from "./components/root-further-content";
 import { AwardsSection } from "./components/awards-section";
 import { KudosSection } from "./components/kudos-section";
 import { HeroCountdown } from "./hero-countdown";
-import { FloatingActionButton } from "./components/floating-action-button";
+import { HomeFloatingActions } from "./components/home-floating-actions";
 
 /**
  * SAA 2025 homepage (`/`, Figma "Homepage SAA" node 2167:9026). Public after
@@ -91,7 +91,7 @@ export default async function HomePage() {
         ]}
         copyright={t.footer.copyright}
       />
-      <FloatingActionButton labels={t.fab} />
+      <HomeFloatingActions fabLabels={t.fab} rulesContent={t.rules} />
     </div>
   );
 }
