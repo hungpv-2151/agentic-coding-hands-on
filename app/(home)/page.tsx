@@ -7,7 +7,7 @@ import type { SiteNavItem } from "@/components/site-nav";
 import { HeroSection } from "./components/hero-section";
 import { RootFurtherContent } from "./components/root-further-content";
 import { AwardsSection } from "./components/awards-section";
-import { KudosSection } from "./components/kudos-section";
+import { KudosSection } from "@/components/kudos-section";
 import { HeroCountdown } from "./hero-countdown";
 import { HomeFloatingActions } from "./components/home-floating-actions";
 

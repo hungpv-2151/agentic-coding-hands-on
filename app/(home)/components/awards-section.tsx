@@ -1,24 +1,7 @@
 import { montserrat } from "@/styles/fonts";
 import { AwardCard } from "./award-card";
 import type { AwardCard as AwardCardText, AwardCardData } from "@/types/awards";
-
-interface AwardImageMeta {
-  src: string;
-  width: number;
-  height: number;
-}
-
-// Per-award graphic + dimensions, keyed by slug. The award-name image carries
-// VN text baked into the raster (no EN variant exists), so it stays fixed while
-// the card title/description come from the active locale via `cards`.
-const AWARD_IMAGES: Record<string, AwardImageMeta> = {
-  "top-talent": { src: "/assets/images/award-name-top-talent.png", width: 221, height: 35 },
-  "top-project": { src: "/assets/images/award-name-top-project.png", width: 232, height: 35 },
-  "top-project-leader": { src: "/assets/images/award-name-top-project-leader.png", width: 232, height: 64 },
-  "best-manager": { src: "/assets/images/award-name-best-manager.png", width: 232, height: 30 },
-  "signature-2025-creator": { src: "/assets/images/award-name-signature-2025-creator.png", width: 232, height: 54 },
-  "mvp": { src: "/assets/images/award-name-mvp.png", width: 116, height: 52 },
-};
+import { getAwardNameImage } from "@/utils/award-name-images";
 
 interface AwardsSectionProps {
   caption?: string;
@@ -40,7 +23,7 @@ const DEFAULT_CARDS: AwardCardText[] = [
 
 /** Merge locale text with the fixed per-slug image metadata. */
 function toCardData(card: AwardCardText): AwardCardData {
-  const image = AWARD_IMAGES[card.slug] ?? { src: "", width: 0, height: 0 };
+  const image = getAwardNameImage(card.slug);
   return {
     id: card.slug,
     title: card.title,
