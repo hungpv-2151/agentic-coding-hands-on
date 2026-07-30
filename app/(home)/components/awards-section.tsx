@@ -17,8 +17,8 @@ const DEFAULT_CARDS: AwardCardText[] = [
   { slug: "top-project", title: "Top Project", description: "Vinh danh dự án xuất sắc trên mọi phương diện, dự án có doanh thu nổi bật" },
   { slug: "top-project-leader", title: "Top Project Leader", description: "Vinh danh người quản lý truyền cảm hứng và dẫn dắt dự án bứt phá" },
   { slug: "best-manager", title: "Best Manager", description: "Vinh danh người quản lý có năng lực quản lý tốt, dẫn dắt đội nhóm" },
-  { slug: "signature-2025-creator", title: "Signature 2025 - Creator", description: "Vinh danh người quản lý có năng lực quản lý tốt, dẫn dắt đội nhóm" },
-  { slug: "mvp", title: "MVP (Most Valuable Person)", description: "Vinh danh người quản lý có năng lực quản lý tốt, dẫn dắt đội nhóm" },
+  { slug: "signature-2025-creator", title: "Signature 2025 - Creator", description: "Vinh danh cá nhân hoặc tập thể thể hiện tinh thần đặc trưng mà Sun* hướng tới" },
+  { slug: "mvp", title: "MVP (Most Valuable Person)", description: "Vinh danh cá nhân xuất sắc nhất năm, gương mặt tiêu biểu của tập thể Sun*" },
 ];
 
 /** Merge locale text with the fixed per-slug image metadata. */
