@@ -20,9 +20,17 @@ import { HomeFloatingActions } from "./components/home-floating-actions";
  */
 export default async function HomePage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Public route: auth state only picks the header's profile glyph, so an auth
+  // outage must not take the landing page down. Mirrors `app/awards/page.tsx`
+  // and the same fail-open reasoning already written into `proxy.ts`.
+  let user = null;
+  try {
+    ({
+      data: { user },
+    } = await supabase.auth.getUser());
+  } catch (err) {
+    console.error("[home] supabase.auth.getUser failed:", err);
+  }
   const isAuthenticated = Boolean(user);
 
   const { locale, t } = await getHomeMessages();
