@@ -2,6 +2,94 @@
 
 All notable changes to this project are recorded here, most recent first.
 
+## 2026-07-29
+
+### feat: Awards page (`/awards`)
+
+Branch: `feat/awards-page` (pending commit)
+
+- New `/awards` route — "Hệ thống giải thưởng SAA 2025" (MoMorph screenId `zFYDgyj_pD`, Figma node
+  `313:8436`) — replaces the `ComingSoon` stub. `app/awards/page.tsx` is an async Server Component
+  composing the shared `SiteHeader`/`SiteFooter` around a hero, a sticky category nav, six award
+  detail cards (ring image alternating left/right), and the Sun* Kudos block. Stays a **public**
+  route (`PUBLIC_ROUTES` in `proxy.ts`, no gate change); bilingual VN/EN via the existing
+  `NEXT_LOCALE` cookie pipeline. Only the category nav (`app/awards/components/award-category-nav.tsx`)
+  is a Client Component — it drives a scroll-spy via `IntersectionObserver`.
+- New locale bundle + loader: `locales/{vi,en}/awards.json` and `getAwardsMessages()`
+  (`utils/i18n.ts`), following the established per-locale-per-feature JSON pattern; typed by a new
+  `AwardsMessages` in `types/i18n.ts`.
+- `types/awards.ts` expanded: `AWARD_SLUGS` — a frozen `as const` tuple of the six award slugs
+  (`top-talent`, `top-project`, `top-project-leader`, `best-manager`, `signature-2025-creator`,
+  `mvp`) — is now the single source of truth driving the `AwardSlug` type, the image lookup table's
+  key set, and the test suite, plus new `AwardPrize`, `AwardQuantity`, `AwardDetail` types. These six
+  ids are load-bearing: `app/(home)/components/awards-section.tsx` deep-links `/awards#${slug}` from
+  the homepage award grid, so the card `id`s must equal `AWARD_SLUGS` exactly — pinned by tests from
+  four independent directions.
+- `components/kudos-section.tsx` — the Sun* Kudos promo block, promoted out of
+  `app/(home)/components/` and now shared by both `/` and `/awards`.
+- `utils/award-name-images.ts` — the award-name raster lookup table extracted out of a duplicate in
+  `awards-section.tsx`, now shared by the homepage grid and the awards detail cards. The extraction
+  also corrected a wrong dimension for Top Talent (declared 221×35, the actual raster is 222×36) —
+  this was already live on the homepage, not new to this branch.
+- `getUser()` on both `/awards` (`app/awards/page.tsx`) and `/` (`app/(home)/page.tsx`) is now
+  wrapped in `try/catch`, mirroring `proxy.ts`'s existing "public routes still render on an auth
+  outage" intent — previously a Supabase outage could 500 either public page.
+- **Two HIGH findings from adversarial review fixed before merge** (see
+  `plans/reports/reviewer-260729-1559-awards-page.md`):
+  - The global `scroll-behavior: smooth` that had been added to `app/globals.css` was removed rather
+    than kept. Next.js 16 no longer neutralises a global `scroll-behavior` during SPA route
+    transitions unless `<html data-scroll-behavior="smooth">` is present, so the global rule would
+    have animated every in-app `<Link>` navigation site-wide, not just in-page jumps on `/awards`.
+    The per-card `scroll-mt-[120px] lg:scroll-mt-[72px]` offset is the only scroll-offset mechanism
+    that remains.
+  - The scroll-spy's band constant (`SPY_BAND_TOP_PX` / `SPY_ROOT_MARGIN` in
+    `award-category-nav.tsx`), previously 96px, is now 128px — below 96 the spy highlighted the
+    *previous* award instead of the one just scrolled/jumped to, on any viewport under `lg` (where
+    the card's `scroll-mt` is 120px).
+- **Three follow-ups landed on request after review**, each previously deferred:
+  - `app/not-found.tsx` — a localized 404 (new `locales/{vi,en}/not-found.json` +
+    `getNotFoundMessages()`), styled to match `app/coming-soon.tsx`. Closes MoMorph test case ID-14.
+    `not-found.tsx` rather than the experimental `global-not-found.tsx`, since this app has a single
+    root layout and no top-level dynamic segment. Note `/_not-found` moves from static to dynamic in
+    the build output because it reads the locale cookie. Reach is bounded by `proxy.ts`: signed-out
+    visitors on an unknown path outside a public prefix are still sent to `/login` before routing
+    reaches the 404 — that redirect is untouched.
+  - `app/layout.tsx` — the root layout is now `async` and sets `<html lang>` from `getLocale()`,
+    replacing the hardcoded `lang="en"`. Fixes WCAG 3.1.1 for the site's Vietnamese-default copy.
+  - `locales/{vi,en}/home.json` — the homepage grid previously repeated Best Manager's summary under
+    `signature-2025-creator` and `mvp`. It faithfully transcribed the Figma design, which contains
+    that duplication (nodes `I2167:9080;214:1022` and `I2167:9081;214:1022`); the replacements are
+    condensed from each award's authoritative long description in `locales/*/awards.json` rather than
+    newly authored. **The design remains the divergent source and still needs an upstream fix.**
+    A first attempt at this rotated the assignments by one (find-and-replace on a string that
+    occurred three times), which a distinctness check did not catch — `utils/home-awards-copy.test.ts`
+    now asserts each summary mentions its own award.
+- 169 tests passing across 14 files (`npx vitest run`); `tsc --noEmit`, `eslint`, and `next build`
+  all clean.
+
+**Impact:** additive — new public route, no auth/gate change. `components/kudos-section.tsx` and
+`utils/award-name-images.ts` are now shared dependencies of both `/` and `/awards`, so a homepage
+change to either now needs to consider the awards page too. One of the two pre-merge review fixes
+(the `scroll-behavior` removal) would otherwise have changed navigation feel on every route in the
+app, not just this one.
+
+**Known limitations:** page performance is unmeasured — an earlier attempt produced invalid numbers
+(background-tab rAF throttling) and they were withdrawn rather than replaced, so scroll smoothness
+across the six blurred cards has no data behind it. The homepage Figma design still contains the
+duplicated award summaries the code now diverges from, pending an upstream correction. Signature and
+MVP cards render 24–48px shorter than the design (separate `<p>` elements reflow better than the
+design's hard-broken single text node), and the hero cannot reproduce Figma's 1.45× non-uniform
+raster stretch without distorting the artwork. `public/assets/icons/` holds 11 SVGs unreferenced at
+runtime (3 new, 8 pre-existing) — glyphs are inlined in `components/icons.tsx`; a separate chore.
+
+**Docs:** `docs/system-architecture.md` updated — Components table (new Awards page row, Public
+stubs row corrected), Project layout (`types/awards.ts` expansion, new `utils/award-name-images.ts`,
+new assets), i18n section (`awards.json`/`getAwardsMessages`), Test infrastructure (169/14 total),
+and a new "Awards page" subsection under Homepage documenting the anchor contract and the
+scroll-offset/scroll-spy invariant. `docs/features/` — no new per-feature doc added, consistent with
+how the homepage and rules-panel features were handled (route-owned, not a standalone screen with
+its own env/setup story).
+
 ## 2026-07-28
 
 ### feat: "Thể lệ" (Rules) panel
