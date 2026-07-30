@@ -1,0 +1,70 @@
+{
+  "modalTitle": "Gửi lời cám ơn và ghi nhận đến đồng đội",
+  "recipient": {
+    "label": "Người nhận",
+    "placeholder": "Tìm kiếm",
+    "noResults": "Không tìm thấy Sunner nào",
+    "searching": "Đang tìm..."
+  },
+  "title": {
+    "label": "Danh hiệu",
+    "placeholder": "Dành tặng một danh hiệu cho đồng đội",
+    "hintExample": "Ví dụ: Người truyền động lực cho tôi.",
+    "hintUsage": "Danh hiệu sẽ hiển thị làm tiêu đề Kudos của bạn."
+  },
+  "editor": {
+    "placeholder": "Hãy gửi gắm lời cám ơn và ghi nhận đến đồng đội tại đây nhé!",
+    "mentionHint": "Bạn có thể “@ + tên” để nhắc tới đồng nghiệp khác",
+    "communityStandards": "Tiêu chuẩn cộng đồng",
+    "bold": "In đậm",
+    "italic": "In nghiêng",
+    "strike": "Gạch ngang",
+    "orderedList": "Danh sách đánh số",
+    "link": "Chèn liên kết",
+    "quote": "Trích dẫn",
+    "linkPrompt": "Nhập đường dẫn",
+    "linkInvalid": "Đường dẫn không hợp lệ"
+  },
+  "hashtags": {
+    "label": "Hashtag",
+    "addButton": "Hashtag",
+    "max": "Tối đa 5",
+    "remove": "Xoá hashtag",
+    "placeholder": "Nhập hoặc chọn hashtag"
+  },
+  "images": {
+    "label": "Image",
+    "addButton": "Image",
+    "max": "Tối đa 5",
+    "remove": "Xoá ảnh"
+  },
+  "anonymous": {
+    "label": "Gửi lời cám ơn và ghi nhận ẩn danh",
+    "namePlaceholder": "Tên hiển thị khi ẩn danh",
+    "nameFallback": "Một người ẩn danh"
+  },
+  "actions": {
+    "cancel": "Hủy",
+    "submit": "Gửi",
+    "submitting": "Đang gửi..."
+  },
+  "errors": {
+    "recipientRequired": "Không được để trống",
+    "recipientNotFound": "Không tìm thấy Sunner này",
+    "recipientIsSelf": "Bạn không thể gửi Kudo cho chính mình",
+    "titleRequired": "Không được để trống",
+    "titleTooLong": "Danh hiệu tối đa 100 ký tự",
+    "bodyRequired": "Không được để trống",
+    "bodyTooLong": "Nội dung tối đa 5000 ký tự",
+    "hashtagsRequired": "Không được để trống",
+    "hashtagsTooMany": "Tối đa 5 hashtag",
+    "imagesTooMany": "Tối đa 5 ảnh",
+    "imagesNotOwned": "Ảnh không hợp lệ, vui lòng tải lại",
+    "imageInvalidType": "Định dạng file không hợp lệ, chỉ chấp nhận .jpg và .png",
+    "imageTooLarge": "Ảnh vượt quá 5MB",
+    "imageUploadFailed": "Tải ảnh thất bại, vui lòng thử lại",
+    "anonymousNameTooLong": "Tên ẩn danh tối đa 50 ký tự",
+    "unauthenticated": "Vui lòng đăng nhập để gửi Kudo",
+    "submitFailed": "Gửi Kudo thất bại, vui lòng thử lại"
+  }
+}

@@ -1,5 +1,5 @@
 import { createClient } from "@/utils/supabase/server";
-import { getHomeMessages } from "@/utils/i18n";
+import { getHomeMessages, getKudosMessages } from "@/utils/i18n";
 import { getEventAt } from "@/utils/launch";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -10,6 +10,8 @@ import { AwardsSection } from "./components/awards-section";
 import { KudosSection } from "@/components/kudos-section";
 import { HeroCountdown } from "./hero-countdown";
 import { HomeFloatingActions } from "./components/home-floating-actions";
+import { AuthErrorToast } from "./components/auth-error-toast";
+import { AUTH_ERROR_DOMAIN, AUTH_ERROR_PARAM } from "@/utils/auth/sunner-domain";
 
 /**
  * SAA 2025 homepage (`/`, Figma "Homepage SAA" node 2167:9026). Public after
@@ -18,7 +20,16 @@ import { HomeFloatingActions } from "./components/home-floating-actions";
  * VN⇄EN in the header re-renders the page in that language. Award-name graphics
  * keep their baked-in Vietnamese (no EN raster exists).
  */
-export default async function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  // Set by /auth/callback when it refuses a non-Sun* address. The visitor
+  // arrives here signed out with no other explanation for the bounce.
+  const domainRejected =
+    (await searchParams)[AUTH_ERROR_PARAM] === AUTH_ERROR_DOMAIN;
+
   const supabase = await createClient();
   // Public route: auth state only picks the header's profile glyph, so an auth
   // outage must not take the landing page down. Mirrors `app/awards/page.tsx`
@@ -34,6 +45,7 @@ export default async function HomePage() {
   const isAuthenticated = Boolean(user);
 
   const { locale, t } = await getHomeMessages();
+  const { t: kudosCopy } = await getKudosMessages();
   const eventAt = getEventAt();
 
   const navLinks: SiteNavItem[] = [
@@ -99,7 +111,19 @@ export default async function HomePage() {
         ]}
         copyright={t.footer.copyright}
       />
-      <HomeFloatingActions fabLabels={t.fab} rulesContent={t.rules} />
+      {domainRejected && (
+        <AuthErrorToast
+          message={t.authError.domainOnly}
+          dismissLabel={t.authError.dismiss}
+        />
+      )}
+
+      <HomeFloatingActions
+        fabLabels={t.fab}
+        rulesContent={t.rules}
+        kudosMessages={kudosCopy}
+        isAuthenticated={isAuthenticated}
+      />
     </div>
   );
 }

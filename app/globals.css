@@ -27,6 +27,49 @@ body {
 }
 
 /*
+ * Kudo rich-text editor (Tiptap) — see components/rich-text-editor/.
+ *
+ * Tailwind's preflight strips list markers and blockquote indentation, so
+ * without these rules the ordered-list and quote toolbar buttons would appear
+ * to do nothing: the marks would be applied to the document and stored
+ * correctly, but render identically to plain paragraphs. Scoped to the editor
+ * body so no other surface inherits them.
+ */
+.kudo-editor-body ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+}
+
+.kudo-editor-body li > p {
+  margin: 0;
+}
+
+.kudo-editor-body blockquote {
+  border-left: 3px solid var(--color-bronze, #998c5f);
+  padding-left: 0.75rem;
+  color: color-mix(in srgb, currentColor 75%, transparent);
+}
+
+.kudo-editor-body a {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+.kudo-editor-body p + p {
+  margin-top: 0.5rem;
+}
+
+/* An inserted @-mention, so it reads as a chip rather than as body copy. */
+.kudo-editor-body .kudo-mention,
+.kudo-mention {
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--color-gold, #f5d97a) 35%, transparent);
+  padding: 0.05rem 0.3rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/*
  * Deliberately NO global `scroll-behavior: smooth` here.
  *
  * Next.js 16 stopped neutralising that property during SPA route transitions

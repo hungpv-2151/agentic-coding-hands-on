@@ -1,9 +1,22 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HomeFloatingActions } from "./home-floating-actions";
 import type { RulesPanelContent } from "@/types/rules";
 import type { FloatingActionButtonLabels } from "@/types/fab";
+import { kudosMessages } from "@/utils/i18n";
+import { mockRouter } from "@/vitest.setup";
+
+// The Kudo modal reaches Supabase through Server Actions. Under Vitest those
+// modules are loaded for real (Next replaces them with action references only
+// at build time), so they are stubbed here — these tests are about the FAB and
+// the rules panel, not about the network.
+vi.mock("./kudo-modal/actions", () => ({
+  searchKudoRecipients: vi.fn(async () => []),
+  searchKudoMentions: vi.fn(async () => []),
+  listKudoHashtags: vi.fn(async () => []),
+  submitKudo: vi.fn(async () => ({ ok: true, kudoId: "test" })),
+}));
 
 const mockFabLabels: FloatingActionButtonLabels = {
   rules: "Thể lệ",
@@ -72,6 +85,8 @@ describe("HomeFloatingActions", () => {
       <HomeFloatingActions
         fabLabels={mockFabLabels}
         rulesContent={mockRulesContent}
+        kudosMessages={kudosMessages.vi}
+        isAuthenticated
       />
     );
 
@@ -103,6 +118,8 @@ describe("HomeFloatingActions", () => {
       <HomeFloatingActions
         fabLabels={mockFabLabels}
         rulesContent={mockRulesContent}
+        kudosMessages={kudosMessages.vi}
+        isAuthenticated
       />
     );
 
@@ -132,6 +149,8 @@ describe("HomeFloatingActions", () => {
       <HomeFloatingActions
         fabLabels={mockFabLabels}
         rulesContent={mockRulesContent}
+        kudosMessages={kudosMessages.vi}
+        isAuthenticated
       />
     );
 
@@ -157,14 +176,18 @@ describe("HomeFloatingActions", () => {
     ).not.toBeInTheDocument();
   });
 
-  // "Viết KUDOS" closes the panel temporarily (not fully wired yet)
-  it("Should close the panel when Viết KUDOS button is clicked", async () => {
+  // The Rules-panel "Viết KUDOS" now hands off to the Kudo modal: the panel
+  // closes AND the modal opens. Only one dialog is mounted at a time, so two
+  // `useModalDialog` instances never fight over focus restore.
+  it("Should close the panel and open the Kudo modal when Viết KUDOS is clicked", async () => {
     const user = userEvent.setup();
 
     render(
       <HomeFloatingActions
         fabLabels={mockFabLabels}
         rulesContent={mockRulesContent}
+        kudosMessages={kudosMessages.vi}
+        isAuthenticated
       />
     );
 
@@ -191,6 +214,67 @@ describe("HomeFloatingActions", () => {
     expect(
       screen.queryByText("NGƯỜI NHẬN KUDOS: HUY HIỆU HERO")
     ).not.toBeInTheDocument();
+
+    // ...and the Kudo modal should have taken its place. Asserting the handoff,
+    // not just the dismissal — the panel closing on its own would look
+    // identical to the old dead-end behaviour this replaced.
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveAttribute("aria-modal", "true");
+    expect(
+      screen.getByText(kudosMessages.vi.modalTitle)
+    ).toBeInTheDocument();
+  });
+
+  // Test case ID-1: the homepage is PUBLIC, so the trigger is visible to
+  // signed-out visitors — but writing a Kudo requires a session and the Server
+  // Action refuses one. Sending them to /login is the honest failure; opening a
+  // modal they could fill in and never submit is not.
+  it("Should redirect a signed-out visitor to /login instead of opening the modal (ID-1)", async () => {
+    const user = userEvent.setup();
+    mockRouter.push.mockClear();
+
+    render(
+      <HomeFloatingActions
+        fabLabels={mockFabLabels}
+        rulesContent={mockRulesContent}
+        kudosMessages={kudosMessages.vi}
+        isAuthenticated={false}
+      />
+    );
+
+    await user.click(screen.getByLabelText("Mở nhanh Thể lệ / Viết KUDOS"));
+
+    // The FAB's gold background comes from an inline style, not a `bg-gold`
+    // class (that class belongs to the Rules panel's button), so select by role.
+    // With the panel closed there is exactly one such button.
+    await user.click(screen.getByRole("button", { name: "Viết KUDOS" }));
+
+    expect(mockRouter.push).toHaveBeenCalledWith("/login");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("Should open the modal directly from the FAB when authenticated", async () => {
+    const user = userEvent.setup();
+    mockRouter.push.mockClear();
+
+    render(
+      <HomeFloatingActions
+        fabLabels={mockFabLabels}
+        rulesContent={mockRulesContent}
+        kudosMessages={kudosMessages.vi}
+        isAuthenticated
+      />
+    );
+
+    await user.click(screen.getByLabelText("Mở nhanh Thể lệ / Viết KUDOS"));
+
+    // The FAB's gold background comes from an inline style, not a `bg-gold`
+    // class (that class belongs to the Rules panel's button), so select by role.
+    // With the panel closed there is exactly one such button.
+    await user.click(screen.getByRole("button", { name: "Viết KUDOS" }));
+
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(mockRouter.push).not.toHaveBeenCalled();
   });
 
   // Clicking FAB "Viết KUDOS" is separate from panel button
@@ -201,6 +285,8 @@ describe("HomeFloatingActions", () => {
       <HomeFloatingActions
         fabLabels={mockFabLabels}
         rulesContent={mockRulesContent}
+        kudosMessages={kudosMessages.vi}
+        isAuthenticated
       />
     );
 
@@ -224,6 +310,8 @@ describe("HomeFloatingActions", () => {
       <HomeFloatingActions
         fabLabels={mockFabLabels}
         rulesContent={mockRulesContent}
+        kudosMessages={kudosMessages.vi}
+        isAuthenticated
       />
     );
 
@@ -243,6 +331,8 @@ describe("HomeFloatingActions", () => {
       <HomeFloatingActions
         fabLabels={mockFabLabels}
         rulesContent={mockRulesContent}
+        kudosMessages={kudosMessages.vi}
+        isAuthenticated
       />
     );
 
