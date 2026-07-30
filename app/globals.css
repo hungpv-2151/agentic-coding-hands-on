@@ -25,3 +25,20 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/*
+ * Deliberately NO global `scroll-behavior: smooth` here.
+ *
+ * Next.js 16 stopped neutralising that property during SPA route transitions
+ * unless the <html> element carries `data-scroll-behavior="smooth"`. Setting it
+ * globally therefore makes every <Link> navigation on every route animate a
+ * scroll-to-top instead of jumping — see
+ * node_modules/next/dist/docs/01-app/02-guides/upgrading/version-16.md
+ * ("Scroll Behavior Override").
+ *
+ * In-page smoothness is opted into per interaction instead: the awards category
+ * nav calls `scrollIntoView({ behavior: "smooth" })` and consults
+ * prefers-reduced-motion itself. The sticky-nav offset likewise lives on the
+ * award cards as `scroll-mt-*` rather than as a global `scroll-padding-top`
+ * every other route would pay for.
+ */
