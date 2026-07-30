@@ -1,0 +1,124 @@
+{
+  "decision": "SEALED",
+  "criticalCount": 0,
+  "contractStatus": "HELD",
+  "acceptanceCovered": [
+    "/awards renders the awards system page for both signed-out and signed-in visitors as a public route — verified live: anonymous curl of /awards returns 200 and renders in full with user null; awards-page.test.tsx asserts the anonymous and signed-in renders are identical",
+    "six award cards carry ids equal to AWARD_SLUGS so the homepage /awards#slug deep links resolve — awards-page.test.tsx asserts the rendered ids equal AWARD_SLUGS and that every home.json card slug resolves to an article id; browser check found all six ids and six matching nav hrefs",
+    "award copy quantities and prize values match the MoMorph design frame zFYDgyj_pD — every value re-derived from the live MoMorph frame via get_node_context().character and cross-checked against per-card rendered images; awards-locale-parity.test.ts pins all six quantities and all eight prize entries",
+    "the category nav jumps to a card on click and tracks the current card on scroll at both breakpoints — browser-measured at 1440 and 390 CSS px: all six clicks land the card at 72-73px desktop and 120px mobile with exactly one active item, and the spy follows manual scroll top to bottom; the mobile resting offset is pinned by a mutation-verified regression test",
+    "the page renders in Vietnamese and English following the NEXT_LOCALE cookie — browser-verified by switching NEXT_LOCALE: heading, labels, prize formatting and nav aria-label all switch; awards-page.test.tsx covers both bundles and asserts no cross-locale leak",
+    "tsc eslint next build and the vitest suite all pass — captured in temper-results.json from real runs in this same delivery step",
+    "each homepage award card shows a summary describing its own award — home-awards-copy.test.ts ties every summary to an award-specific phrase, which catches a rotated assignment that a distinctness check misses; browser-verified all six graphic-and-summary pairs on the live homepage",
+    "the html lang attribute follows the active locale — browser-verified html lang reads vi by default and en once NEXT_LOCALE is set, on both a normal route and the 404",
+    "an unknown path under a public prefix returns a localized 404 page — browser-verified /awards/does-not-exist and /kudos/broken-link both return HTTP 404 and render the localized page in vi and en"
+  ],
+  "regressionChecked": [
+    "homepage / still renders: all six /awards#slug deep links present, all six award-name graphics load, KudosSection renders from its new shared path",
+    "no stale import of app/(home)/components/kudos-section.tsx remains anywhere",
+    "global smooth-scroll removed, so Link navigation on every route no longer animates — computed scroll-behavior on html is auto",
+    "full vitest suite green including the pre-existing rules-panel and home suites, so the shared vitest.setup.ts additions broke nothing",
+    "award-name-images.test.ts reads real PNG IHDR bytes, so the corrected Top Talent dimensions cannot silently regress on either page"
+  ],
+  "refuted": [],
+  "unproven": [],
+  "reachableRegressions": [],
+  "findings": [
+    {
+      "severity": "high",
+      "category": "regression",
+      "location": "app/globals.css:29",
+      "summary": "A global scroll-behavior smooth animated every Link navigation site-wide under Next 16, which no longer neutralises it without data-scroll-behavior. Rule removed; in-page smoothness is now opted into per interaction.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "high",
+      "category": "correctness",
+      "location": "app/awards/components/award-category-nav.tsx:45",
+      "summary": "The scroll-spy band line (96px) sat below the mobile card resting offset (120px), so the previous award kept the highlight below lg, including on hash arrival where nothing suppresses the spy. Band raised to 128px, covering both breakpoints.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "medium",
+      "category": "resilience",
+      "location": "app/awards/page.tsx:26-38",
+      "summary": "An unguarded getUser() would let a Supabase outage 500 a public page. Wrapped in try/catch on /awards and on / to match the fail-open intent already written into proxy.ts.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "medium",
+      "category": "maintainability",
+      "location": "app/awards/components/award-category-nav.tsx:126-133",
+      "summary": "A stale comment claimed the offset came from scroll-padding-top on html, which was a contributing cause of the band mismatch. Corrected and the band-versus-offset invariant is now stated next to the constants.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "medium",
+      "category": "simplification",
+      "location": "app/awards/components/award-category-nav.tsx:96-103",
+      "summary": "The IntersectionObserver ignores its own entries and could be replaced by the rAF scroll listener alone. Kept deliberately: the lazy-loaded ring images shift layout with no scroll event, which a scroll-only design would miss. Reasoning recorded in the code.",
+      "disposition": "Reject"
+    },
+    {
+      "severity": "low",
+      "category": "accessibility",
+      "location": "app/awards/components/award-card-detail.tsx:73",
+      "summary": "The award-name graphic duplicated the h2 as its alt text, announcing each title twice. Now alt=\"\" so the raster is decorative.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "low",
+      "category": "dead-code",
+      "location": "app/awards/components/award-category-nav.tsx:151",
+      "summary": "whitespace-pre-line and its JSDoc promised newline handling no locale bundle uses. Both removed; long labels wrap naturally.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "low",
+      "category": "duplication",
+      "location": "app/awards/components/award-card-detail.tsx:136",
+      "summary": "The trailing divider inlined markup identical to the existing SectionRule helper in the same file. Now reuses SectionRule.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "low",
+      "category": "documentation",
+      "location": "docs/project-changelog.md:1",
+      "summary": "Changelog and architecture docs had no entry for the feature. Both updated by the doc-writer pass in this delivery step.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "medium",
+      "category": "correctness",
+      "location": "locales/en/home.json:1",
+      "summary": "A find-and-replace fix for the duplicated homepage summaries rotated the assignment by one, because the replaced string occurred three times — best-manager showed Signature’s text and Signature showed MVP’s. Caught in browser verification, refixed structurally per slug, and pinned by home-awards-copy.test.ts which asserts each summary mentions its own award.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "low",
+      "category": "content",
+      "location": "locales/vi/home.json:1",
+      "summary": "The homepage grid repeated Best Manager’s summary under signature-2025-creator and mvp, faithfully transcribing the Figma design which contains that duplication (nodes I2167:9080;214:1022 and I2167:9081;214:1022). Fixed on request by condensing each award’s authoritative long description from locales/awards.json rather than inventing copy; the design remains the divergent source and still needs an upstream correction.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "low",
+      "category": "accessibility",
+      "location": "app/layout.tsx:17",
+      "summary": "html lang was hardcoded to en while the default locale is vi, so screen readers voiced Vietnamese with English phonemes. The root layout is now async and reads getLocale(); browser-verified in both locales.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "low",
+      "category": "test-coverage",
+      "location": "app/awards/page.tsx:1",
+      "summary": "MoMorph test case ID-14 wanted a friendly error page for a failed Kudos navigation. app/not-found.tsx now serves a localized 404 styled to match app/coming-soon.tsx. Note it renders for unknown paths under a public prefix or when signed in; proxy.ts still sends signed-out visitors on other unknown paths to /login, which is a routing decision left untouched.",
+      "disposition": "Accept"
+    }
+  ],
+  "riskGate": {
+    "touchesSensitiveArea": true,
+    "signoffRequired": false,
+    "humanSignedOff": false
+  }
+}
