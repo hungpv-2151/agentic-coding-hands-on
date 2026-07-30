@@ -20,6 +20,60 @@ vi.mock("next/image", () => ({
   },
 }));
 
+// jsdom implements neither of these. `IntersectionObserver` is required by the
+// awards-page category nav (scroll-spy); `matchMedia` by its reduced-motion
+// check. Both are inert by default — tests that exercise the spy drive the
+// observer callback themselves via the captured instances below.
+class MockIntersectionObserver implements IntersectionObserver {
+  readonly root: Element | Document | null = null;
+  readonly rootMargin: string = "";
+  readonly thresholds: ReadonlyArray<number> = [];
+  readonly observed = new Set<Element>();
+
+  constructor(
+    public callback: IntersectionObserverCallback,
+    options?: IntersectionObserverInit,
+  ) {
+    this.rootMargin = options?.rootMargin ?? "";
+    mockIntersectionObservers.push(this);
+  }
+
+  observe(target: Element) {
+    this.observed.add(target);
+  }
+  unobserve(target: Element) {
+    this.observed.delete(target);
+  }
+  disconnect() {
+    this.observed.clear();
+  }
+  takeRecords(): IntersectionObserverEntry[] {
+    return [];
+  }
+  /** Test helper: fire the callback as a real band crossing would. */
+  trigger() {
+    this.callback([], this);
+  }
+}
+
+/** Every observer constructed during a test, so specs can drive them. */
+export const mockIntersectionObservers: MockIntersectionObserver[] = [];
+
+vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
+
+if (!window.matchMedia) {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  }));
+}
+
 // Mock next/font/google
 vi.mock("next/font/google", () => ({
   Montserrat: () => ({

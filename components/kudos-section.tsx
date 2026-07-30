@@ -17,6 +17,10 @@ Hoạt động ghi nhận và cảm ơn đồng nghiệp - lần đầu tiên đ
 /**
  * "Sun* Kudos" promo block (Figma node 3390:10349): dark card with a diagonal
  * gold accent background, copy on the left, KUDOS wordmark on the right.
+ *
+ * Shared: the homepage (`app/(home)/page.tsx`) and the awards page
+ * (`app/awards/page.tsx`, Figma node 335:12023) render the identical block, so
+ * this lives in `components/` rather than under a single route's folder.
  */
 export function KudosSection({
   eyebrow = "Phong trào ghi nhận ",

@@ -1,0 +1,56 @@
+{
+  "task": "Implement the SAA 2025 awards page at /awards from MoMorph frame zFYDgyj_pD, replacing the ComingSoon stub.",
+  "mode": "code",
+  "acceptanceCriteria": [
+    "/awards renders the awards system page for both signed-out and signed-in visitors as a public route",
+    "six award cards carry ids equal to AWARD_SLUGS so the homepage /awards#slug deep links resolve",
+    "award copy quantities and prize values match the MoMorph design frame zFYDgyj_pD",
+    "the category nav jumps to a card on click and tracks the current card on scroll at both breakpoints",
+    "the page renders in Vietnamese and English following the NEXT_LOCALE cookie",
+    "tsc eslint next build and the vitest suite all pass",
+    "each homepage award card shows a summary describing its own award",
+    "the html lang attribute follows the active locale",
+    "an unknown path under a public prefix returns a localized 404 page"
+  ],
+  "touchpoints": [
+    "app/awards/page.tsx",
+    "app/awards/components/awards-hero.tsx",
+    "app/awards/components/award-category-nav.tsx",
+    "app/awards/components/award-card-detail.tsx",
+    "app/awards/components/award-meta-row.tsx",
+    "locales/vi/awards.json",
+    "locales/en/awards.json",
+    "types/awards.ts",
+    "types/i18n.ts",
+    "utils/i18n.ts",
+    "utils/award-name-images.ts",
+    "components/kudos-section.tsx",
+    "app/(home)/page.tsx",
+    "app/(home)/components/awards-section.tsx",
+    "app/globals.css",
+    "components/icons.tsx",
+    "vitest.setup.ts",
+    "app/layout.tsx",
+    "app/not-found.tsx",
+    "locales/vi/not-found.json",
+    "locales/en/not-found.json",
+    "locales/vi/home.json",
+    "locales/en/home.json"
+  ],
+  "blastRadius": [
+    "app/(home)/page.tsx — KudosSection import path changed after the component moved to components/",
+    "app/(home)/components/awards-section.tsx — now reads the shared award-name image table instead of its own copy",
+    "app/globals.css — global scroll rules affect every route, so the smooth-scroll rule was removed rather than kept",
+    "components/icons.tsx — shared icon module gained three glyphs used only by /awards",
+    "vitest.setup.ts — shared test setup gained IntersectionObserver and matchMedia stubs used by all suites",
+    "public/assets/images/award-name-top-talent.png — declared dimensions corrected, also consumed by the homepage grid",
+    "app/layout.tsx — the root layout is now async and reads the locale cookie, so every route renders through it dynamically",
+    "app/not-found.tsx — new; /_not-found moved from static to dynamic in the build output because it reads the locale cookie",
+    "locales/{vi,en}/home.json — homepage award summaries corrected, which also changes what the homepage grid renders"
+  ],
+  "contracts": [
+    "the six card ids must equal AWARD_SLUGS because app/(home)/components/awards-section.tsx deep-links /awards#slug",
+    "AwardsMessages in types/i18n.ts is the shape both locale bundles must satisfy",
+    "/awards must stay in proxy.ts PUBLIC_ROUTES so signed-out visitors can read it"
+  ]
+}

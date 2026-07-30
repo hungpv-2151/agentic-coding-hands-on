@@ -1,9 +1,9 @@
-import type { AwardCard } from "./awards";
+import type { AwardCard, AwardDetail } from "./awards";
 import type { RulesPanelContent } from "./rules";
 
 // Core i18n shapes. String tables themselves live in
-// locales/{vi,en}/{login,home,prelaunch}.json — these types describe their
-// shape so `utils/i18n.ts` loaders stay literal-safe.
+// locales/{vi,en}/{login,home,prelaunch,awards}.json — these types describe
+// their shape so `utils/i18n.ts` loaders stay literal-safe.
 
 export type Locale = "vi" | "en";
 
@@ -71,6 +71,31 @@ export interface HomeMessages {
     writeKudos: string;
   };
   rules: RulesPanelContent;
+}
+
+/** String table for the `/awards` page ("Hệ thống giải thưởng SAA 2025"). */
+export interface AwardsMessages {
+  /** Small muted line above the heading, e.g. "Sun* Annual Awards 2025". */
+  caption: string;
+  heading: string;
+  /** Label preceding the award count, e.g. "Số lượng giải thưởng:". */
+  quantityLabel: string;
+  /** Label preceding the prize money, e.g. "Giá trị giải thưởng:". */
+  prizeLabel: string;
+  /** Accessible name for the sticky category-nav landmark. */
+  navAriaLabel: string;
+  /** Separator shown between an award's two prize tiers ("Hoặc" / "Or"). */
+  orSeparator: string;
+  /** The six awards, in design order. Nav labels reuse each `title`. */
+  awards: AwardDetail[];
+}
+
+/** String table for the shared 404 page (`app/not-found.tsx`). */
+export interface NotFoundMessages {
+  title: string;
+  body: string;
+  /** Label on the back-to-homepage link. */
+  home: string;
 }
 
 export interface PrelaunchMessages {
