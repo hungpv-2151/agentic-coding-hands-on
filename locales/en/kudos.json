@@ -1,0 +1,70 @@
+{
+  "modalTitle": "Send thanks and recognition to your teammates",
+  "recipient": {
+    "label": "Recipient",
+    "placeholder": "Search",
+    "noResults": "No Sunner found",
+    "searching": "Searching..."
+  },
+  "title": {
+    "label": "Title",
+    "placeholder": "Give your teammate a title",
+    "hintExample": "For example: The one who keeps me motivated.",
+    "hintUsage": "The title becomes the heading of your Kudos."
+  },
+  "editor": {
+    "placeholder": "Share your thanks and recognition with your teammate here!",
+    "mentionHint": "Type “@ + name” to mention another colleague",
+    "communityStandards": "Community standards",
+    "bold": "Bold",
+    "italic": "Italic",
+    "strike": "Strikethrough",
+    "orderedList": "Numbered list",
+    "link": "Insert link",
+    "quote": "Quote",
+    "linkPrompt": "Enter a URL",
+    "linkInvalid": "That URL is not valid"
+  },
+  "hashtags": {
+    "label": "Hashtag",
+    "addButton": "Hashtag",
+    "max": "Up to 5",
+    "remove": "Remove hashtag",
+    "placeholder": "Type or pick a hashtag"
+  },
+  "images": {
+    "label": "Image",
+    "addButton": "Image",
+    "max": "Up to 5",
+    "remove": "Remove image"
+  },
+  "anonymous": {
+    "label": "Send this thanks and recognition anonymously",
+    "namePlaceholder": "Name to show while anonymous",
+    "nameFallback": "Someone anonymous"
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "submit": "Send",
+    "submitting": "Sending..."
+  },
+  "errors": {
+    "recipientRequired": "This field is required",
+    "recipientNotFound": "That Sunner could not be found",
+    "recipientIsSelf": "You cannot send a Kudo to yourself",
+    "titleRequired": "This field is required",
+    "titleTooLong": "The title may be at most 100 characters",
+    "bodyRequired": "This field is required",
+    "bodyTooLong": "The message may be at most 5000 characters",
+    "hashtagsRequired": "This field is required",
+    "hashtagsTooMany": "Up to 5 hashtags",
+    "imagesTooMany": "Up to 5 images",
+    "imagesNotOwned": "Those images are not valid, please upload them again",
+    "imageInvalidType": "Unsupported file type — only .jpg and .png are accepted",
+    "imageTooLarge": "That image is larger than 5MB",
+    "imageUploadFailed": "Image upload failed, please try again",
+    "anonymousNameTooLong": "The anonymous name may be at most 50 characters",
+    "unauthenticated": "Please sign in to send a Kudo",
+    "submitFailed": "Sending your Kudo failed, please try again"
+  }
+}

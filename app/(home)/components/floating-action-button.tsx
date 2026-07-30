@@ -14,6 +14,12 @@ interface FloatingActionButtonProps {
   labels?: FloatingActionButtonLabels;
   /** Opens the shared "Thể lệ" panel (MoMorph b1Filzi9i6). */
   onRulesClick: () => void;
+  /**
+   * Opens the "Viết Kudo" modal (MoMorph ihQ26W78P2). When supplied, the
+   * "Viết KUDOS" action becomes a button; without it the component falls back
+   * to a plain link so it still previews standalone.
+   */
+  onWriteKudosClick?: () => void;
   writeKudosHref?: string;
 }
 
@@ -95,6 +101,7 @@ function GoldActionButton({
 export function FloatingActionButton({
   labels = { rules: "Thể lệ", writeKudos: "Viết KUDOS" },
   onRulesClick,
+  onWriteKudosClick,
   writeKudosHref = "#",
 }: FloatingActionButtonProps) {
   const [open, setOpen] = useState(false);
@@ -106,7 +113,19 @@ export function FloatingActionButton({
         // mm:313:9140 — expanded stack (gap 20px, bottom-right aligned).
         <div className="flex flex-col items-end gap-5">
           <GoldActionButton onClick={onRulesClick} icon={<SunLogoIcon />} label={labels.rules} />
-          <GoldActionLink href={writeKudosHref} icon={<IconPen aria-hidden="true" />} label={labels.writeKudos} />
+          {onWriteKudosClick ? (
+            <GoldActionButton
+              onClick={onWriteKudosClick}
+              icon={<IconPen aria-hidden="true" />}
+              label={labels.writeKudos}
+            />
+          ) : (
+            <GoldActionLink
+              href={writeKudosHref}
+              icon={<IconPen aria-hidden="true" />}
+              label={labels.writeKudos}
+            />
+          )}
           {/* mm:I313:9140;214:3827 — red circular close button */}
           <button
             type="button"

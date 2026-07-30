@@ -7,6 +7,66 @@ import type { RulesPanelContent } from "./rules";
 
 export type Locale = "vi" | "en";
 
+/**
+ * Copy for the "Viết Kudo" modal (MoMorph screen `ihQ26W78P2`).
+ *
+ * `errors` is keyed by the error keys `utils/kudos/validate-kudo-input.ts` and
+ * the Server Action return — the server answers with a key, not a sentence, so
+ * it never needs to know the caller's locale.
+ */
+export interface KudosMessages {
+  modalTitle: string;
+  recipient: {
+    label: string;
+    placeholder: string;
+    noResults: string;
+    searching: string;
+  };
+  title: {
+    label: string;
+    placeholder: string;
+    hintExample: string;
+    hintUsage: string;
+  };
+  editor: {
+    placeholder: string;
+    mentionHint: string;
+    communityStandards: string;
+    bold: string;
+    italic: string;
+    strike: string;
+    orderedList: string;
+    link: string;
+    quote: string;
+    linkPrompt: string;
+    linkInvalid: string;
+  };
+  hashtags: {
+    label: string;
+    addButton: string;
+    max: string;
+    remove: string;
+    placeholder: string;
+  };
+  images: {
+    label: string;
+    addButton: string;
+    max: string;
+    remove: string;
+  };
+  anonymous: {
+    label: string;
+    namePlaceholder: string;
+    nameFallback: string;
+  };
+  actions: {
+    cancel: string;
+    submit: string;
+    submitting: string;
+  };
+  errors: Record<string, string>;
+}
+
 export interface LoginMessages {
   title: string;
   subtitle: string;
@@ -18,6 +78,11 @@ export interface LoginMessages {
 }
 
 export interface HomeMessages {
+  /** Shown as a toast when the OAuth callback turns a non-Sunner away. */
+  authError: {
+    domainOnly: string;
+    dismiss: string;
+  };
   nav: {
     about: string;
     awards: string;

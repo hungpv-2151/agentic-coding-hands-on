@@ -151,5 +151,9 @@
     },
     "close": "Đóng",
     "writeKudos": "Viết KUDOS"
+  },
+  "authError": {
+    "domainOnly": "Chỉ tài khoản email @sun-asterisk.com mới được đăng nhập.",
+    "dismiss": "Đóng thông báo"
   }
 }

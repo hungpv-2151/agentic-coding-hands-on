@@ -151,5 +151,9 @@
     },
     "close": "Close",
     "writeKudos": "Write KUDOS"
+  },
+  "authError": {
+    "domainOnly": "Only @sun-asterisk.com email accounts may sign in.",
+    "dismiss": "Dismiss notification"
   }
 }

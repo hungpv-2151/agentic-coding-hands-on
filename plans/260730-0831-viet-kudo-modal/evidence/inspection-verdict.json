@@ -1,0 +1,121 @@
+{
+  "score": 9.2,
+  "criticalCount": 0,
+  "decision": "SEALED",
+  "contractStatus": "HELD",
+  "acceptanceCovered": [
+    "npx supabase db reset applies all migrations and seeds cleanly on a fresh database — run repeatedly during phase 02-03; four migrations plus both seed files apply with no error",
+    "An authenticated user can insert a Kudo for another profile and cannot forge a different sender_id — verify-kudos-rls.sql test 2 returns 'new row violates row-level security policy for table kudos'",
+    "A Sunner cannot send a Kudo to themselves — verify-kudos-rls.sql test 3 returns 'violates check constraint kudos_no_self'",
+    "An anonymous Kudo does not expose its sender to any other authenticated user through any reachable path — verify-kudos-rls.sql tests 5, 6, 9, 10 plus the direct masking query in run-db-evidence.sh; four separate leak paths were found and closed (definer view, storage owner column, uid-in-object-path, hashtags.created_by)",
+    "Signed rows still resolve their sender, so masking is conditional rather than blanket — run-db-evidence.sh asserts bool_and(sender_id is not null) over non-anonymous rows",
+    "No table or view is readable by a signed-out (anon) caller — verify-kudos-rls.sql test 7 returns permission denied for both kudos_feed and profiles",
+    "Hashtags are capped at 1-5 per Kudo and images at 0-5, enforced in the database and not only in application code — verify-kudos-rls.sql tests 8, 8b, 8c: the 6th tag raises from enforce_kudo_hashtag_cap, the 6th image trips kudo_images_position_range, and 5 are accepted",
+    "submit_kudo writes kudo, hashtags, images and mentions in one transaction, leaving nothing behind on failure — verify-submit-rpc.sql test 5: an over-cap submit leaves kudos_after equal to kudos_before and zero orphan rows",
+    "Untrusted editor HTML is sanitized server-side: script tags, on* handlers and javascript: hrefs are stripped — 120 assertions in utils/kudos/sanitize-kudo-html.test.ts",
+    "Body length is measured on plain text rather than HTML, so an empty document is rejected — utils/kudos/validate-kudo-input.test.ts asserts '<p></p>' is invalid",
+    "A signed-out visitor activating the Kudo trigger is redirected to /login rather than shown a modal (test case ID-1) — verified twice: in a real browser (evidence/browser-verification.md) and as a regression test in home-floating-actions.test.tsx",
+    "The modal is reachable from the Rules panel and from a direct floating-action-button action — both paths asserted in home-floating-actions.test.tsx, each confirming a role=dialog appears",
+    "Every user-facing string resolves through locales/{vi,en}/kudos.json in both locales — utils/kudos-locale-parity.test.ts asserts identical key sets, no blank values, and that every validator and server-only error key resolves in both bundles",
+    "The pre-existing 169 tests stay green and npm run lint, npx tsc --noEmit and npm run build all pass — captured in temper-results.json; the suite grew 169 to 366 with no regressions",
+    "A Sunner roster exists and is searchable before anyone has signed in — verify-login-domain-and-roster.sql test 1: 10 roster rows, only 3 linked to accounts",
+    "First sign-in links to the existing roster row instead of creating a duplicate, preserving its department — test 2-3: count 10 before and after, department 'Sun* Vietnam · Business' survived a login carrying no department",
+    "Recipient search returns colleagues immediately after the first sign-in, including people who have never logged in — test 4: 2 results where the old schema returned 0, and 6 addressable profiles with no account at all",
+    "Only @sun-asterisk.com addresses may sign in, enforced server-side and in the database rather than only as a Google hint — test 6 (CHECK constraint rejects the insert) and test 7 (predicate matches the TypeScript on all 8 cases)",
+    "A rejected address gets no roster row, is signed out, and lands on the homepage showing the signed-out profile control — test 5 (auth row exists, roster row does not) plus a live curl of /?auth_error=domain showing the /login link and no account dropdown",
+    "The rejection is explained by a localized toast that does not re-fire on refresh — live curl in both locales renders role=alert with the right copy and nothing without the param; components/toast.test.tsx covers dismissal and the replaceState strip"
+  ],
+  "regressionChecked": [
+    "app/(home)/page.tsx — homepage still renders; smoke-tested in a real browser with 0 console errors",
+    "app/(home)/components/floating-action-button.tsx — the Rules panel path is unchanged; the Viết KUDOS action falls back to a link when no click handler is supplied, so standalone rendering still works",
+    "app/(home)/components/home-floating-actions.test.tsx — all 7 pre-existing assertions retained and still pass alongside 2 new ones",
+    "vitest.setup.ts / vitest.config.ts — shared shims added (server-only alias, next/navigation mock, object-URL stub); all 169 pre-existing tests re-run green afterwards",
+    "app/globals.css — new rules are scoped to .kudo-editor-body; the awards page and homepage render unchanged",
+    "utils/i18n.ts and types/i18n.ts — existing bundles and loaders untouched; awards-locale-parity.test.ts still passes",
+    "proxy.ts — deliberately unchanged; /kudos remains a public ComingSoon stub and route-guard behaviour is identical",
+    "npm run build — 11 routes still generate, no hydration warning introduced by the Tiptap client component",
+    "All prior DB evidence re-run under the new identity model — RLS, anonymity masking, ceilings and the submit RPC all still pass (17 checks)",
+    "utils/kudos/search-profiles.ts and kudo-modal/actions.ts updated to compare roster ids; the whole Kudo suite still green",
+    "app/(home)/page.tsx signature change (searchParams) verified by build + live request"
+  ],
+  "refuted": [],
+  "unproven": [],
+  "reachableRegressions": [],
+  "findings": [
+    {
+      "severity": "high",
+      "category": "security",
+      "location": "supabase/migrations/20260730085400_create_kudos_hashtags_images.sql:230",
+      "summary": "kudos_feed was specified as security_invoker=true, which would inherit the caller's author-only RLS and return nothing, masking no one. Corrected to a definer view with select granted to authenticated and revoked from anon.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "high",
+      "category": "security",
+      "location": "supabase/migrations/20260730085400_create_kudos_hashtags_images.sql:140",
+      "summary": "hashtags.created_by de-anonymised a sender who invented a novel tag, via kudos_feed -> kudo_hashtags -> hashtags.created_by. Demonstrated with a live query, then closed with a column-level GRANT that withholds the column.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "high",
+      "category": "security",
+      "location": "supabase/migrations/20260730085300_create_profiles_and_auth_trigger.sql:77",
+      "summary": "Reviewer H1: profiles.email was readable company-wide by any authenticated user despite the app never rendering it. Confirmed live, then closed with a column-level GRANT exposing only id, full_name, avatar_url, department, created_at.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "high",
+      "category": "security",
+      "location": "utils/kudos/upload-kudo-images.ts:45",
+      "summary": "Storage object paths were specified as ${auth.uid()}/file, placing the uploader's uid in every signed URL and unmasking anonymous senders through their own attachments. Changed to random paths with ownership enforced via storage.objects.owner.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "medium",
+      "category": "correctness",
+      "location": "app/(home)/components/kudo-modal/actions.ts:156",
+      "summary": "Reviewer M1: a lost response after a committed submit_kudo caused the just-attached images to be deleted, detaching them from a live Kudo. Images are now reclaimed only on a definite server rejection (PostgREST populates error.code only when it answered).",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "medium",
+      "category": "correctness",
+      "location": "components/rich-text-editor/mention-suggestion.ts:41",
+      "summary": "Reviewer M2: debounce timer and ticket counter were module-scoped, so two concurrent editors would cancel each other's requests. Moved into a per-instance closure.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "low",
+      "category": "test-coverage",
+      "location": "app/(home)/components/home-floating-actions.test.tsx:182",
+      "summary": "Reviewer M3: a stale '(not fully wired yet)' comment, and the Rules-panel to modal handoff asserted only that the panel closed — indistinguishable from the dead-end behaviour this replaced. Now asserts the modal opens; two further tests cover the signed-out redirect and the direct FAB path.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "low",
+      "category": "documentation",
+      "location": "plans/260730-0831-viet-kudo-modal/evidence/browser-verification.md:1",
+      "summary": "The modal was never rendered against a live session: the project is Google-only by deliberate config and two attempts to mint a session were correctly refused by getUser() validating server-side. DB and component layers are covered by other evidence; a human should open the modal once while signed in before merge.",
+      "disposition": "Defer"
+    },
+    {
+      "severity": "high",
+      "category": "correctness",
+      "location": "supabase/migrations/20260730085300_create_profiles_and_auth_trigger.sql:22",
+      "summary": "Reported as 'empty department breaks recipient search'. Department was never causal — it filters nothing. The real cause was that profiles only held people who had already logged in, so recipient search (which excludes self) returned nothing for the first Sunner. Profiles is now a roster that pre-exists login.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "medium",
+      "category": "security",
+      "location": "supabase/migrations/20260730085300_create_profiles_and_auth_trigger.sql:52",
+      "summary": "The SQL domain predicate used LIKE '%@sun-asterisk.com', which accepts a bare '@sun-asterisk.com' with no local part, while its TypeScript twin rejected it. The two layers were documented as agreeing. Corrected to '_%@sun-asterisk.com' and pinned by a test case in both languages.",
+      "disposition": "Accept"
+    }
+  ],
+  "riskGate": {
+    "touchesSensitiveArea": true,
+    "signoffRequired": true,
+    "humanSignedOff": false
+  }
+}

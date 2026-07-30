@@ -74,6 +74,45 @@ if (!window.matchMedia) {
   }));
 }
 
+/**
+ * `useRouter` only exists inside Next's app runtime, so any component that
+ * navigates throws when rendered directly. `mockRouter` is shared, so a spec can
+ * assert where a component sent the user — the Kudo trigger bouncing a
+ * signed-out visitor to /login, for instance.
+ *
+ * `usePathname` is left to the real module's consumers via a default; specs that
+ * care override it themselves.
+ */
+export const mockRouter = {
+  push: vi.fn(),
+  replace: vi.fn(),
+  refresh: vi.fn(),
+  back: vi.fn(),
+  forward: vi.fn(),
+  prefetch: vi.fn(),
+};
+
+vi.mock("next/navigation", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("next/navigation")>();
+  return {
+    ...actual,
+    useRouter: () => mockRouter,
+    usePathname: () => "/",
+    useSearchParams: () => new URLSearchParams(),
+  };
+});
+
+// jsdom has no object-URL implementation; the Kudo image picker depends on it.
+if (!URL.createObjectURL) {
+  let counter = 0;
+  vi.stubGlobal("URL",
+    Object.assign(URL, {
+      createObjectURL: () => `blob:mock/${++counter}`,
+      revokeObjectURL: () => {},
+    }),
+  );
+}
+
 // Mock next/font/google
 vi.mock("next/font/google", () => ({
   Montserrat: () => ({

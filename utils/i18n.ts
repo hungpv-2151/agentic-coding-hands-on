@@ -6,6 +6,7 @@ import type {
   PrelaunchMessages,
   AwardsMessages,
   NotFoundMessages,
+  KudosMessages,
 } from "@/types/i18n";
 
 import loginVi from "@/locales/vi/login.json";
@@ -18,6 +19,8 @@ import awardsVi from "@/locales/vi/awards.json";
 import awardsEn from "@/locales/en/awards.json";
 import notFoundVi from "@/locales/vi/not-found.json";
 import notFoundEn from "@/locales/en/not-found.json";
+import kudosVi from "@/locales/vi/kudos.json";
+import kudosEn from "@/locales/en/kudos.json";
 
 // Locale is stored in the NEXT_LOCALE cookie (default Vietnamese, matching
 // the design). String tables live in locales/{vi,en}/*.json; this module
@@ -56,6 +59,11 @@ export const awardsMessages: Record<Locale, AwardsMessages> = {
 export const notFoundMessages: Record<Locale, NotFoundMessages> = {
   vi: notFoundVi,
   en: notFoundEn,
+};
+
+export const kudosMessages: Record<Locale, KudosMessages> = {
+  vi: kudosVi,
+  en: kudosEn,
 };
 
 /** Read the active locale from the NEXT_LOCALE cookie (server-side). */
@@ -107,4 +115,13 @@ export async function getNotFoundMessages(): Promise<{
 }> {
   const locale = await getLocale();
   return { locale, t: notFoundMessages[locale] };
+}
+
+/** Return the active locale plus its Kudo-modal message bundle (server-side). */
+export async function getKudosMessages(): Promise<{
+  locale: Locale;
+  t: KudosMessages;
+}> {
+  const locale = await getLocale();
+  return { locale, t: kudosMessages[locale] };
 }
