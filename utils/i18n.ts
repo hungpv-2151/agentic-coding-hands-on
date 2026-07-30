@@ -4,6 +4,8 @@ import type {
   LoginMessages,
   HomeMessages,
   PrelaunchMessages,
+  AwardsMessages,
+  NotFoundMessages,
 } from "@/types/i18n";
 
 import loginVi from "@/locales/vi/login.json";
@@ -12,6 +14,10 @@ import homeVi from "@/locales/vi/home.json";
 import homeEn from "@/locales/en/home.json";
 import prelaunchVi from "@/locales/vi/prelaunch.json";
 import prelaunchEn from "@/locales/en/prelaunch.json";
+import awardsVi from "@/locales/vi/awards.json";
+import awardsEn from "@/locales/en/awards.json";
+import notFoundVi from "@/locales/vi/not-found.json";
+import notFoundEn from "@/locales/en/not-found.json";
 
 // Locale is stored in the NEXT_LOCALE cookie (default Vietnamese, matching
 // the design). String tables live in locales/{vi,en}/*.json; this module
@@ -34,6 +40,22 @@ export const homeMessages: Record<Locale, HomeMessages> = {
 export const prelaunchMessages: Record<Locale, PrelaunchMessages> = {
   vi: prelaunchVi,
   en: prelaunchEn,
+};
+
+// TypeScript widens string literals in imported JSON, so the `slug` fields
+// arrive as `string` rather than the `AwardSlug` union. Narrowing here — at the
+// single boundary — keeps the strong literal type for every consumer instead of
+// weakening `AwardDetail` for all of them. The cast's soundness is not taken on
+// faith: `awards-locale-parity.test.ts` asserts both bundles carry exactly
+// `AWARD_SLUGS`, in order, so a typo in the JSON fails the suite.
+export const awardsMessages: Record<Locale, AwardsMessages> = {
+  vi: awardsVi as AwardsMessages,
+  en: awardsEn as AwardsMessages,
+};
+
+export const notFoundMessages: Record<Locale, NotFoundMessages> = {
+  vi: notFoundVi,
+  en: notFoundEn,
 };
 
 /** Read the active locale from the NEXT_LOCALE cookie (server-side). */
@@ -67,4 +89,22 @@ export async function getPrelaunchMessages(): Promise<{
 }> {
   const locale = await getLocale();
   return { locale, t: prelaunchMessages[locale] };
+}
+
+/** Return the active locale plus its awards-page message bundle (server-side). */
+export async function getAwardsMessages(): Promise<{
+  locale: Locale;
+  t: AwardsMessages;
+}> {
+  const locale = await getLocale();
+  return { locale, t: awardsMessages[locale] };
+}
+
+/** Return the active locale plus its 404-page message bundle (server-side). */
+export async function getNotFoundMessages(): Promise<{
+  locale: Locale;
+  t: NotFoundMessages;
+}> {
+  const locale = await getLocale();
+  return { locale, t: notFoundMessages[locale] };
 }
