@@ -4,9 +4,12 @@
 
 This doc focuses on the auth flow shipped on `feat/login-page-supabase`, the pre-launch countdown
 gate layered on top of it, the public SAA 2025 homepage (`feat/homepage-saa`) that the gate now
-opens onto, and the awards page (`feat/awards-page`) the homepage's award grid deep-links into. For
+opens onto, the awards page (`feat/awards-page`) the homepage's award grid deep-links into, and the
+"Viết Kudo" modal (`feat/viet-kudo-modal`) — this repo's first database layer, see "Data layer"
+below (updated again 2026-07-30 for the identity-model fix and the login domain restriction). For
 the feature-level write-up of the login screen (routes, env setup, local run steps) see
-`docs/features/login.md`.
+`docs/features/login.md`; for the Kudos modal (fields, setup, evidence scripts) see
+`docs/features/kudos.md`.
 
 ## Next.js 16 note: `proxy.ts`, not `middleware.ts`
 
@@ -44,7 +47,13 @@ First tests written against the Rules panel components (`components/rules-*.test
 (`components/rules-panel-a11y.test.tsx`) for the dialog behavior below. The awards page
 (2026-07-29) added the next block of coverage — scroll-spy geometry (`award-category-nav.test.tsx`),
 locale-bundle parity (`utils/awards-locale-parity.test.ts`), and real-PNG-header dimension assertions
-(`utils/award-name-images.test.ts`) among them. Current total: **169 tests across 14 files**.
+(`utils/award-name-images.test.ts`) among them. The "Viết Kudo" modal (2026-07-30) added the next
+block — component/a11y tests (`kudo-modal.test.tsx`, `kudo-modal-a11y.test.tsx`) and pure-function
+suites for HTML sanitization and input validation (`utils/kudos/sanitize-kudo-html.test.ts`,
+`utils/kudos/validate-kudo-input.test.ts`) among them — plus two new shims, see "Data layer" below.
+The 2026-07-30 identity-model/login-domain fix (see "Data layer" → "Roster identity model") added
+`utils/auth/sunner-domain.test.ts` and coverage for the callback's domain rejection path. Current
+total: **383 tests across 21 files** (was 169/14 before the Kudo modal feature).
 
 ## Components
 
@@ -59,7 +68,9 @@ locale-bundle parity (`utils/awards-locale-parity.test.ts`), and real-PNG-header
 | Shared active nav | `components/site-nav.tsx` | Client component (`usePathname()`); exact-match (`pathname === item.href`) decides the active link, shared by both header (`variant: "header"` — gold text + underline + glow) and footer (`variant: "footer"` — `bg-gold/10` pill + glow) instead of each duplicating a (previously buggy, always-truthy) inline check. Exports the `SiteNavItem` type — replaces the deleted `types/navigation.ts`. |
 | Homepage | `app/(home)/page.tsx` + `app/(home)/components/*` | Public SAA 2025 homepage (Figma "Homepage SAA"): shared header (logo/nav/bell/`LocaleSwitcher`/account menu), hero with a ticking ceremony countdown, "Root Further" content, award cards, Sun* Kudos block, shared footer, floating action button. Vietnamese-only this iteration — see `utils/i18n.ts` / `locales/{vi,en}/home.json`. |
 | Rules panel | `components/rules-panel.tsx` (+ `rules-hero-tier-list.tsx`, `rules-badge-grid.tsx`, `rules-panel-footer.tsx`) | "Thể lệ" (Rules) modal — MoMorph `b1Filzi9i6`, Figma node `3204:6051`. Opened from the homepage FAB's "Thể lệ" button via `app/(home)/components/home-floating-actions.tsx`, which owns the open/close state so `page.tsx` stays a server component. Presentational/controlled: no internal open state, mounted only while open. Content typed by `types/rules.ts`; badge/hero-tier artwork keyed by `slug` into in-component art maps (a slug with no map entry renders caption-only). Uses `utils/use-modal-dialog.ts` — see "Modal dialogs" below. |
+| Kudo modal | `app/(home)/components/kudo-modal/*` (+ `components/rich-text-editor/*`) | "Viết Kudo" submission form — MoMorph `ihQ26W78P2`, Figma node `520:11602`, added 2026-07-30. `kudo-modal.tsx` is the presentational/controlled component (no server calls); `kudo-modal-container.tsx` holds all form state, debounced recipient/mention search, and calls `actions.ts`. Opened from `home-floating-actions.tsx`'s `openKudoModal()` — the same function backs both the FAB's "Viết KUDOS" button and the Rules panel footer's "Viết KUDOS" button, and only one of the two dialogs is ever mounted at a time (two live `useModalDialog` instances would fight over focus restore on unmount). A signed-out click routes to `/login` instead of opening the modal (test case ID-1) — see "Data layer" below for why that is UX, not the security boundary. Rich text via Tiptap (`components/rich-text-editor/use-kudo-editor.ts`), `@`-mentions via `mention-suggestion.ts` / `mention-list.tsx`. |
 | Ceremony countdown | `app/(home)/hero-countdown.tsx` | Client component; ticks every second toward `NEXT_PUBLIC_EVENT_AT` (epoch ms passed from the server); holds at `00:00:00` and hides once passed. |
+| Toast | `components/toast.tsx` (+ `app/(home)/components/auth-error-toast.tsx`), added 2026-07-30 | First toast in this repo. `Toast` is a single transient message (no queue/store — a second caller mounts a second instance): `role="alert"`/`aria-live="assertive"` for the error tone, 8s auto-dismiss paused on hover/focus, always-visible close button. `AuthErrorToast` is the one consumer today — mounted by `app/(home)/page.tsx` only when `searchParams` (now a Promise, per Next 16) carries `?auth_error=domain`, explaining a login rejected for being outside `@sun-asterisk.com`. Strips the query param via `history.replaceState` on mount so a refresh doesn't re-fire it. |
 | Awards page | `app/awards/page.tsx` + `app/awards/components/*` | Public "Hệ thống giải thưởng SAA 2025" page (MoMorph screenId `zFYDgyj_pD`, Figma node `313:8436`), added 2026-07-29, replacing the prior `ComingSoon` stub. Async Server Component: `SiteHeader` → `AwardsHero` → sticky `AwardCategoryNav` (Client Component, scroll-spy) + six `AwardCardDetail` cards → shared `KudosSection` → `SiteFooter`. Bilingual via `getAwardsMessages()`. See "Awards page" under Homepage below for the load-bearing anchor contract and scroll mechanics. |
 | Public stubs | `app/kudos/page.tsx` | "Coming soon" placeholder (`app/coming-soon.tsx`) linked from the homepage nav/CTAs/cards. Public route, no auth check. (`app/awards/page.tsx` was the other stub here until 2026-07-29 — see the Awards page row above.) |
 | Auth-guarded stub | `app/profile/page.tsx` | "Coming soon" placeholder opened from the account menu. Re-checks `auth.getUser()` server-side (defense in depth beyond `proxy.ts`), redirects to `/login` if no session. |
@@ -199,9 +210,15 @@ The guard checks the site-open gate first, then per-route auth — there is no l
 - Scope is intentionally limited to each screen's own strings — this is not a full app-wide i18n
   solution. `locales/{vi,en}/login.json` covers the login screen, `locales/{vi,en}/prelaunch.json`
   the `/prelaunch` countdown/403 fallback, `locales/{vi,en}/home.json` the homepage (nav, hero,
-  account menu, footer), and `locales/{vi,en}/awards.json` (added 2026-07-29, loaded via
+  account menu, footer), `locales/{vi,en}/awards.json` (added 2026-07-29, loaded via
   `getAwardsMessages()`) the six award cards' quantities/prizes/notes/descriptions and the category
-  nav labels.
+  nav labels, and `locales/{vi,en}/kudos.json` (added 2026-07-30, loaded via `getKudosMessages()`)
+  the "Viết Kudo" modal's field labels, hints, and toolbar tooltips. Field *validation errors* are
+  the one exception to the "JSON holds the copy" split: `utils/kudos/validate-kudo-input.ts` returns
+  error **keys** (e.g. `"titleTooLong"`), not localized sentences, so the server-side validator never
+  needs to know the caller's locale — the modal container looks each key up in `t.errors` to render
+  it.
+
 - As of 2026-07-27, `app/(home)/page.tsx` calls `getHomeMessages()` (previously pinned to
   `homeMessages.vi` unconditionally) — the `NEXT_LOCALE` cookie now drives header nav/account menu,
   hero, awards, kudos, "Root Further" content, footer, and the FAB. Award-name graphics still have
@@ -300,6 +317,7 @@ homepage is still ticking down to a later `EVENT_AT`.
   `components/kudos-section.tsx` is likewise shared, promoted out of `app/(home)/components/`.
 - `getUser()` is wrapped in `try/catch`, same as the homepage above — a Supabase outage renders the
   page signed-out rather than 500ing it.
+
 ### Localized 404 (`app/not-found.tsx`, added 2026-07-30)
 
 - Renders for a `notFound()` call in any segment and for unmatched URLs that reach the root layout.
@@ -334,6 +352,217 @@ homepage is still ticking down to a later `EVENT_AT`.
   above). Intended as the shared pattern for any future modal/drawer in this codebase rather than
   each one reimplementing focus-trap/scroll-lock/Escape handling.
 
+## Data layer (added 2026-07-30, "Viết Kudo" modal)
+
+**First database schema in this repo.** Supabase had been auth-only until `feat/viet-kudo-modal` —
+zero migrations existed before `supabase/migrations/20260730085300_create_profiles_and_auth_trigger.sql`.
+Every table, policy, and grant below ships in that branch's four migrations plus
+`supabase/seeds/{common,dev}/*.sql`.
+
+### Tables and view
+
+| Object | Purpose |
+|---|---|
+| `public.profiles` | **A Sunner roster, not a mirror of `auth.users`** (rewritten 2026-07-30 — see "Roster identity model" below): `id` is its own `uuid primary key default gen_random_uuid()`, no longer `auth.users.id`. `user_id uuid unique references auth.users(id)` is NULL until that person first signs in; `email extensions.citext not null unique` is the natural key a login links against. Also `full_name, avatar_url, department, created_at`. `full_name` falls back to the email local-part if Google supplies neither `full_name` nor `name`. Indexed with a `pg_trgm` GIN index (`profiles_full_name_trgm_idx`) because recipient autocomplete runs `ILIKE '%term%'` on every keystroke, which a btree index cannot serve. |
+| `public.hashtags` | Curated-catalog-plus-free-text tag table. `slug` is a generated column (`lower(btrim(label))`, unique) — the single normalization the app and DB agree on, so "TeamWork"/"teamwork"/" TeamWork " can never become three rows. `is_official` flags the seeded catalog; `created_by` records who invented a new tag. |
+| `public.kudos` | One row per Kudo: `sender_id`, `recipient_id`, `title` ("Danh hiệu"), `body_html`, `body_text` (plain-text projection, so length checks measure real content — an empty Tiptap doc serializes to `<p></p>`, not empty HTML), `is_anonymous`, `anonymous_name`. Check constraints: no self-Kudos (`kudos_no_self`), title 1–100 chars, body 1–5000 chars, anonymous name ≤50 chars and only present when `is_anonymous`. `sender_id`/`recipient_id` are `public.profiles.id` values (roster ids), not auth ids. |
+| `public.kudo_hashtags`, `public.kudo_images`, `public.kudo_mentions` | Join tables. `kudo_images` also carries `position` (0–4) and `storage_path`. Both hashtags and images are additionally capped at 5 by `deferrable initially deferred` constraint triggers (`enforce_kudo_hashtag_cap`, `enforce_kudo_image_cap`) — application-layer validation isn't a constraint, since a direct PostgREST call bypasses it entirely; the triggers make the ceiling real regardless of caller. |
+| `public.kudos_feed` (view) | **The only read path for Kudos.** See "The anonymity model" below. |
+
+### Roster identity model (`profiles.id` ≠ auth id, fixed 2026-07-30)
+
+**Bug reported:** a Sunner's first Google login left `department` empty, and recipient search then
+returned nothing for them. **The reported cause was wrong, and that mattered for how this got
+fixed:** `department` is display-only — it is selected and rendered but never filters a query.
+Proven on a fresh local DB: backfilling `department` still returned 0 search results; removing the
+recipient search's exclude-self clause instead returned 1. The real cause was that `public.profiles`
+only ever contained people who had already logged in (it was keyed 1:1 on `auth.users.id`), and
+recipient search excludes the caller (`utils/kudos/search-profiles.ts`, `excludeSelf: true`) — so the
+very first Sunner to sign in searched a directory containing only themselves, which excludeSelf then
+emptied out.
+
+The fix (`supabase/migrations/20260730085300_create_profiles_and_auth_trigger.sql`, rewritten) makes
+`public.profiles` a **roster** that can hold a colleague's row before they ever sign in:
+
+- `id` is its own `uuid primary key default gen_random_uuid()` — no longer `auth.users.id`.
+- `user_id uuid unique references auth.users(id) on delete set null` — NULL until that person first
+  authenticates. A roster row with `user_id is null` is a perfectly valid Kudo recipient; that is the
+  fix.
+- `email extensions.citext not null unique` — the natural key a login links against. `citext` gives
+  case-insensitive equality so `User@Sun-Asterisk.com` and the roster's stored casing match.
+- `handle_new_user()` (the `on_auth_user_created` trigger function) now **links** an incoming Google
+  login to its existing roster row by email — preserving whatever the roster already had (`department`
+  in particular, since Google never supplies it) — and only **inserts** a new row when no roster row
+  with that email exists yet (a genuinely new joiner, or an unseeded environment).
+- New `public.current_profile_id()` (`security definer`, `stable`) is the single translation point
+  from `auth.uid()` to a roster id: `select p.id from public.profiles p where p.user_id = (select
+  auth.uid())`. **Every RLS policy on `kudos`/`kudo_hashtags`/`kudo_images`/`kudo_mentions`/`hashtags`,
+  and `submit_kudo` itself, now compare against `current_profile_id()`, not `auth.uid()`** — those
+  ids are no longer the same value. `public.profiles`' own RLS still compares `user_id = auth.uid()`
+  directly (linking a roster row to its owner, not comparing roster ids), and
+  `public.verify_kudo_image_paths` / the Storage SELECT policy still use `auth.uid()` directly and
+  correctly so — **storage object ownership is an auth identity, Supabase Storage populates it via
+  `auth.uid()` on upload, and that has nothing to do with the roster.**
+- The column grant on `public.profiles` now also withholds `user_id`, for the same reason it already
+  withheld `email`: `user_id` maps a roster row to an auth identity, and letting any authenticated
+  caller read it would make an anonymous Kudo's sender recoverable by joining on it.
+
+### Login domain restriction (`@sun-asterisk.com` only, added 2026-07-30)
+
+Three independent layers, from softest to hardest:
+
+1. **`app/login/actions.ts`** passes `hd: "sun-asterisk.com"` and `prompt: "select_account"` to
+   `signInWithOAuth`'s `queryParams` — Google's account picker then offers only Sun* accounts, and
+   `select_account` stops Google from silently reusing a previously-picked personal session. This is a
+   **UI hint only, not a guard**: `hd` is a courtesy Google's own picker honors, not something a
+   crafted request is forced through.
+2. **`app/auth/callback/route.ts`** re-checks `isSunnerEmail(data.user.email)`
+   (`utils/auth/sunner-domain.ts`) after the code exchange — this is the layer that actually holds. By
+   the time the callback runs, Supabase has already created the `auth.users` row as part of the
+   exchange, so a non-Sunner cannot be prevented from arriving; they are turned around immediately: the
+   session is signed out, the just-created `auth.users` row is deleted via a new service-role client
+   (`utils/supabase/admin.ts`, `createAdminClient()` + `deleteAuthUser()`, backed by the existing
+   `SUPABASE_SECRET_KEY` env var), and the browser is redirected to `/?auth_error=domain` (see the
+   Toast row in Components above). `deleteAuthUser` degrades gracefully when `SUPABASE_SECRET_KEY` is
+   absent — it logs a warning and leaves the orphaned `auth.users` row rather than failing the
+   rejection; the row still has no roster profile, so it can't reach the Kudo directory either way.
+3. **`public.is_allowed_sunner_email()`** (SQL, `_%@sun-asterisk.com` — the leading underscore forces a
+   non-empty local part, matching `isSunnerEmail`'s rejection of a bare `@sun-asterisk.com`) backs the
+   `profiles_email_is_sunner` CHECK constraint on `public.profiles.email`, and `handle_new_user()`
+   checks it directly before linking or inserting a roster row. This is the layer that holds even if
+   application code is bypassed entirely — a disallowed address can never gain a roster row.
+
+`utils/auth/sunner-domain.ts` is the shared TypeScript definition (`isSunnerEmail`,
+`AUTH_ERROR_PARAM`, `AUTH_ERROR_DOMAIN`) that layers 1–2 both use. **The SQL predicate and the
+TypeScript predicate were found to diverge once** — an earlier `like '%@sun-asterisk.com'` accepted a
+bare `@sun-asterisk.com` with no local part, which `isSunnerEmail` correctly rejects; fixed by adding
+the leading underscore so both sides refuse the same input.
+
+### The anonymity model, and why it is shaped the way it is
+
+A Kudo sent anonymously must not be traceable to its sender through the REST API, but the sender is
+still recorded — abuse handling needs it. This is reconciled by never exposing `public.kudos` for
+general reading and routing all reads through `public.kudos_feed` instead:
+
+- `public.kudos` has **no broad select policy**. Its only select policy is
+  `sender_id = auth.uid()` (an author may read their own rows). There is no `using (true)` policy —
+  one would return `sender_id` for anonymous Kudos and undo the anonymity guarantee in a single
+  query.
+- `public.kudos_feed` is a **`security_invoker = false` (definer) view** that nulls `sender_id`,
+  `sender_name`, and `sender_avatar_url` when `is_anonymous`, and surfaces `anonymous_name` instead.
+
+**This is deliberately a definer view, not an invoker view — and that distinction is load-bearing.**
+An *invoker* view runs under the querying caller's own RLS, which means it would inherit `kudos`'
+author-only select policy and return nothing but the caller's own Kudos — the "feed" would be
+empty for everyone except their own submissions. Masking requires the view itself to read rows the
+caller cannot, which only definer semantics allow. This was actually specified wrong once (the
+originating phase file called for invoker semantics) and corrected after testing against the local
+stack — **if this ever gets "fixed" back to `security_invoker = true`, the feed breaks silently for
+every signed-in user who isn't the sender.** Definer views bypass RLS entirely, so what keeps this
+safe is narrow grants: `revoke all on public.kudos_feed from anon; grant select ... to authenticated`.
+
+### GRANT vs RLS, and the two column-level grants
+
+A **GRANT** decides whether a role may touch a table at all; **RLS decides which rows** it then
+sees. Both are required and do different jobs — a policy with no grant fails outright
+(`permission denied for table`); a grant with no RLS exposes every row. This repo's schema was
+built with that distinction explicit, and it caught two live PII/de-anonymization leaks during
+implementation and review:
+
+- **`public.profiles` withholds `email` (and, since the 2026-07-30 roster rewrite, `user_id`).** The
+  directory must be searchable company-wide for recipient/@-mention lookup, but the app never renders
+  an address. A table-wide grant would have turned "find a colleague to thank" into "download every
+  colleague's email" — confirmed live by query before the fix (any authenticated user could select
+  every colleague's address). Fixed with
+  `grant select (id, full_name, avatar_url, department, created_at) on public.profiles to authenticated`
+  (reviewer finding **H1** — see the changelog entry below). `user_id` is withheld for the identical
+  reason: it maps a roster row to an auth identity, so exposing it would let any authenticated caller
+  join it back onto an anonymous Kudo's sender the same way a leaked `email` would have — see "Roster
+  identity model" above.
+- **`public.hashtags` withholds `created_by`.** A sender who invents a new tag while sending
+  anonymously writes their uid into `hashtags.created_by`. With a table-wide grant, any
+  authenticated user could join `kudos_feed → kudo_hashtags → hashtags.created_by` and recover the
+  sender the feed had just finished masking — also confirmed live by query before the fix (the join
+  returned the sender's uid next to a `sender_id` of `null`). Fixed with
+  `grant select (id, label, slug, is_official, created_at) on public.hashtags to authenticated`.
+
+**The general rule these two fixes established: RLS restricts rows, not columns — use column-level
+privileges (`grant select (col1, col2, ...) on table to role`) to hide a column a row-level policy
+cannot.** Every table reachable by a join from `kudos` has to be asked, separately, whether it
+re-derives the sender — masking one column in one view does not mask the fact it encodes elsewhere.
+
+### Storage (`kudo-images` bucket)
+
+- Private bucket (`public: false`), 5MB limit, `image/jpeg` and `image/png` only — matched
+  server-side by `KUDO_LIMITS` in `types/kudos.ts`.
+- **Object paths are random** (`<uuid>/<uuid>.<ext>`) and **carry no uploader id.** The obvious
+  scheme — namespacing objects under `<auth.uid()>/` — was rejected because a uid in the object
+  path ends up in every signed URL, which would let anyone recover an anonymous Kudo's sender from
+  its own attachment. Ownership is instead enforced through `storage.objects.owner`, which Supabase
+  Storage populates with `auth.uid()` automatically on upload.
+- Storage SELECT is **owner-only** (`using (bucket_id = 'kudo-images' and owner = auth.uid())`), not
+  merely authenticated-only — a permissive `using (bucket_id = 'kudo-images')` policy would let any
+  signed-in user walk `kudo → storage_path → owner` and unmask an anonymous sender, the same class
+  of leak as the column grants above.
+- **Constraint on future work:** this SELECT policy is sufficient for the write path this modal
+  ships (upload, verify-ownership, clean-up-on-failure). It is **not** sufficient for a future read
+  path — the Kudos Live Board and View Kudo screens (out of scope here) must serve attachments as
+  **signed URLs minted server-side**, not by widening this policy to `authenticated`-only. Widening
+  it would reopen the same anonymity hole the object-path scheme above was designed to close.
+
+### Server Actions boundary (`app/(home)/components/kudo-modal/actions.ts`)
+
+The homepage (`/`) is a public route, so `proxy.ts` does not guard it — **the action's own
+`supabase.auth.getUser()` call is the only gate a request through this boundary meets.** Render-time
+gating (the modal trigger redirecting a signed-out visitor to `/login`) is UX, not security: a
+request can be sent directly to the Server Action without going through the UI at all.
+
+- `sender_id` is never accepted from the client — every export derives it from `auth.uid()` via the
+  authenticated session, matching the `kudos` insert policy's `sender_id = auth.uid()` check.
+- The Kudo body is sanitized server-side (`utils/kudos/sanitize-kudo-html.ts`) before it is measured
+  for length or persisted — the stored-XSS boundary for this feature.
+- **Images upload browser → Storage directly, not through the Server Action**, because Next.js
+  caps Server Action request bodies at 1MB by default — five 5MB photos could never travel through
+  the action itself. The action instead receives already-uploaded storage paths and calls
+  `public.verify_kudo_image_paths` (a `security invoker` SQL function) to confirm every path names
+  an object *this caller* uploaded, before recording it against a Kudo — otherwise a caller could
+  POST another user's object paths and attach someone else's photos to their own Kudo.
+
+### `submit_kudo` RPC
+
+`public.submit_kudo(...)` (`security invoker`, so the caller's own RLS still applies — a definer
+function here would silently bypass the `sender_id = auth.uid()` forgery check) writes the parent
+`kudos` row and its hashtag/image/mention children **as one Postgres transaction across four
+tables**, all-or-nothing. It exists because a Kudo is five inserts across four tables; issuing them
+as separate PostgREST calls would let a network failure between calls leave a Kudo with no
+hashtags, violating the "at least 1 hashtag" rule the UI enforces but the schema can't express as a
+single-table CHECK. One implementation detail worth remembering if this RPC is ever rewritten: a
+data-modifying CTE's freshly-inserted row is **not** visible to a policy subquery in the same
+statement, so the parent `kudos` insert must be its own statement before any child insert runs.
+
+### New dependencies
+
+- **Tiptap 3.29.2** — `@tiptap/react`, `@tiptap/core`, `@tiptap/pm`, `@tiptap/starter-kit`,
+  `@tiptap/extension-mention`. `@tiptap/extension-link` is **deliberately not installed** —
+  `StarterKit` already bundles a link mark, so a second Link extension would be a duplicate.
+- `sanitize-html` — server-side HTML sanitization for the Kudo body.
+- `server-only` — guards `utils/kudos/search-profiles.ts` (and other server-only modules) against
+  being imported into a Client Component bundle.
+
+### Test infrastructure update
+
+Total is now **366 tests across 19 files** (was 169/14, see the awards-page entry above), scoped by
+the same `vitest.config.ts` `include`. Two new shims support the Kudos test suite:
+
+- `server-only` is aliased in `vitest.config.ts` to the package's own no-op build
+  (`node_modules/server-only/empty.js`). Next.js never actually loads a `"use server"` module's real
+  import chain in the browser (it's replaced by an action reference at build time), but Vitest has
+  no equivalent transform, so rendering a client component that imports a Server Action would
+  otherwise pull in the real guarded module and throw.
+- `vitest.setup.ts` now exports a shared `mockRouter` (`push`/`replace`/`refresh`/etc. as `vi.fn()`s)
+  from its `next/navigation` mock, so specs can assert where a component navigated — e.g. the Kudo
+  trigger sending a signed-out visitor to `/login`.
+
 ## Related docs
 
 - `docs/features/login.md` — routes, env vars, local setup, Google-only auth design (login screen
@@ -341,3 +570,5 @@ homepage is still ticking down to a later `EVENT_AT`.
   post-login destination — this doc's "Auth flow" and "Route guard details" sections above are the
   current source of truth for post-login routing; `docs/features/login.md` needs a follow-up pass.
 - `docs/project-changelog.md` — dated changelog entries for this feature.
+- `docs/features/kudos.md` — the "Viết Kudo" modal: entry points, fields, local setup (including
+  seeding a demo Sunner roster), evidence scripts, and open questions for the design owner.
