@@ -1,18 +1,12 @@
 import Image from "next/image";
 import type { RulesHeroTier } from "@/types/rules";
+import { HERO_ART } from "@/components/hero-badge";
 
 interface RulesHeroTierListProps {
   heading: string;
   description: string;
   tiers: RulesHeroTier[];
 }
-
-const HERO_ART: Record<string, { src: string; width: number; height: number }> = {
-  "new-hero": { src: "/assets/images/hero-badge-new.png", width: 126, height: 22 },
-  "rising-hero": { src: "/assets/images/hero-badge-rising.png", width: 110, height: 20 },
-  "super-hero": { src: "/assets/images/hero-badge-super.png", width: 109, height: 19 },
-  "legend-hero": { src: "/assets/images/hero-badge-legend.png", width: 110, height: 20 },
-};
 
 /**
  * "NGƯỜI NHẬN KUDOS" group (Figma node 3204:6131 "Người nhận") — 4 Hero
