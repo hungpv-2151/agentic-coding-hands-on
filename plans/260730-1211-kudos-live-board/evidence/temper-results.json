@@ -1,0 +1,53 @@
+{
+  "commands": [
+    {
+      "command": "npm run lint",
+      "exitCode": 0,
+      "status": "pass",
+      "summary": "0 errors, 0 warnings across the whole project. 11 problems introduced by the tester agent's own test files were fixed first — three `any` annotations replaced with the real exported prop types so the mock stubs cannot drift from the components they impersonate, and eight unused-variable warnings cleared.",
+      "ts": "2026-07-31T04:56:00Z"
+    },
+    {
+      "command": "npx tsc --noEmit",
+      "exitCode": 0,
+      "status": "pass",
+      "summary": "Clean. No type errors across app/, utils/, types/, components/ or the test files.",
+      "ts": "2026-07-31T04:56:00Z"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "status": "pass",
+      "summary": "584 tests across 37 files, all passing — up from 366 before this plan. Includes 123 component tests from the tester agent (anonymity masking, empty states, heart disabled state, filter dropdown ARIA and keyboard, carousel pager, spotlight loading/empty), 47 unit tests for the pure query helpers, 9 locale-parity tests, and 2 regression tests for the carousel index bug. The 2 carousel regression tests were validated as a negative control: temporarily reverting the index clamp made both fail with exactly the predicted TypeError: Cannot read properties of undefined (reading 'id'), so they genuinely catch the reviewer's HIGH finding rather than passing either way. The clamp was restored and the suite returned to 584/584.",
+      "ts": "2026-07-31T04:56:00Z"
+    },
+    {
+      "command": "npx supabase db reset",
+      "exitCode": 0,
+      "status": "pass",
+      "summary": "All 9 migrations apply cleanly from an empty database, then the common seeds. Also verified with SUPABASE_EXTRA_SEEDS=\"./seeds/dev/*.sql\", which additionally loads the roster and 22 demo Kudos.",
+      "ts": "2026-07-31T04:56:00Z"
+    },
+    {
+      "command": "psql -f plans/260730-1211-kudos-live-board/evidence/verify-anon-read-masking.sql",
+      "exitCode": 0,
+      "status": "pass",
+      "summary": "13/13 assertions held on a freshly reset database. An anon session reads kudos_feed but cannot recover an anonymous sender through public.kudos, hashtags.created_by, kudo_images.storage_path, storage.objects.owner, kudo_hearts.weight, a privileged function, or the realtime broadcast payload. Masking is re-asserted for a signed-in non-author, and the payload key set is pinned to {id, kudoId} so it cannot silently grow.",
+      "ts": "2026-07-31T04:56:00Z"
+    },
+    {
+      "command": "psql -f plans/260730-1211-kudos-live-board/evidence/verify-heart-clawback.sql",
+      "exitCode": 0,
+      "status": "pass",
+      "summary": "7/7 assertions held, run as the authenticated role with a real request.jwt.claims so the RLS policies are genuinely exercised. Proves a heart credits the Kudo's SENDER not its recipient, that a special-day heart credits 2 and returns exactly 2 when withdrawn on an ordinary day, and that RLS refuses a second heart, a self-heart, and hearting on another profile's behalf.",
+      "ts": "2026-07-31T04:56:00Z"
+    },
+    {
+      "command": "playwright: GET /kudos signed out at 1440x1000, then ?hashtag=Cống hiến",
+      "exitCode": 0,
+      "status": "pass",
+      "summary": "0 console errors. All five sections render; heart buttons disabled; sidebar shows an em dash on all five rows; Mở Secret Box visibly disabled; leaderboard shows 'Chưa có dữ liệu'. Applying the hashtag filter dropped the Spotlight total from 22 to 4 KUDOS with all 6 rendered cards carrying the tag. d3-cloud settled (loading cleared, words placed, pan/zoom transform live) and wheel zoom scaled 1 to 1.24 with defaultPrevented true.",
+      "ts": "2026-07-31T04:44:00Z"
+    }
+  ]
+}

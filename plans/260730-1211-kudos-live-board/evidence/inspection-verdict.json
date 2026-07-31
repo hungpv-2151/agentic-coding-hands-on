@@ -1,0 +1,71 @@
+{
+  "score": 9.5,
+  "criticalCount": 0,
+  "decision": "SEALED",
+  "acceptanceCovered": [
+    "The /kudos route renders all five board sections from live data, replacing the ComingSoon stub — verified in-browser at 1440x1000 with 0 console errors; the accessibility tree shows the hero, HIGHLIGHT KUDOS with both filters, SPOTLIGHT with a live 22 KUDOS total, the ALL KUDOS feed and the sidebar",
+    "A signed-out visitor can read the whole board; the heart button is disabled and the sidebar shows an em dash rather than a misleading zero — every heart rendered [disabled] and all five sidebar rows rendered an em dash with Mở Secret Box visibly disabled",
+    "An anonymous Kudo never discloses its sender through any read path, including the realtime broadcast payload, and the same masking holds for a signed-in non-author — verify-anon-read-masking.sql, 13/13 assertions on a fresh database; the reviewer independently re-ran it and queried information_schema role grants and pg_publication_tables directly rather than reading the migrations",
+    "Selecting a hashtag or department filter narrows both the HIGHLIGHT carousel and the ALL KUDOS feed, and resets the carousel to page 1 — ?hashtag=Cống hiến dropped the Spotlight total from 22 to 4 KUDOS with 6 of 6 rendered cards carrying the tag; the carousel rebuilds from scratch on each server render",
+    "The heart rules hold: one heart per user per Kudo, a sender may never heart their own, each heart credits the Kudo sender, and un-hearting claws back exactly the weight that was credited even across a special day — verify-heart-clawback.sql, 7/7 assertions run as the authenticated role with a real JWT claim so the RLS policies are genuinely exercised",
+    "New Kudos and heart changes reach an open page without a reload, and a realtime failure degrades to a static board rather than an error — realtime.send confirmed present on the installed Supabase so no polling fallback was needed; the subscribe call is wrapped and a CHANNEL_ERROR only warns, leaving a static board",
+    "The board is bilingual with identical key sets in both locale bundles, Vietnamese by default — utils/kudos-board-locale-parity.test.ts asserts recursive key-set equality in both directions plus placeholder retention and the verbatim test-case strings",
+    "All 9 migrations and the seeds apply cleanly from scratch, with and without SUPABASE_EXTRA_SEEDS — npx supabase db reset exits 0 both ways; the dev path additionally seeds the roster and 22 demo Kudos",
+    "Lint and typecheck are clean, the full test suite passes with no regressions, and every source file stays under 200 lines — lint 0 errors 0 warnings, tsc clean, 584/584 tests across 37 files, and the two files that breached 200 lines were split into hooks"
+  ],
+  "regressionChecked": [
+    "public.kudos_feed was dropped and recreated — its grants were re-issued in the same migration, and the compose modal's write path still submits successfully because submit_kudo never reads the view",
+    "profiles.department became an FK — the orphan sweep runs before the constraint is added and the dev roster seed was rewritten to catalog codes, so db reset is clean from empty both with and without the dev seeds",
+    "HERO_ART was lifted out of components/rules-hero-tier-list.tsx into components/hero-badge.tsx — the Thể lệ rules panel now imports it, and rules-panel.test.tsx plus rules-badge-grid.test.tsx still pass",
+    "The hashtag catalog was reseeded from 10 English placeholders to the design's 13 Vietnamese tags — the placeholders were demoted rather than deleted, because kudo_hashtags.hashtag_id is on delete restrict and would have destroyed an existing Kudo's tags",
+    "utils/i18n.ts and types/i18n.ts gained a sixth bundle — every other localized surface still typechecks and the existing kudos-locale-parity test still passes",
+    "The full pre-existing suite was re-run rather than only the new files: 366 tests existed before this plan and none of them regressed",
+    "anon was granted read access for the first time in this repository — the five surfaces that must stay withheld were each asserted, and the reviewer confirmed public.kudos is absent from the supabase_realtime publication"
+  ],
+  "contractStatus": "PASS",
+  "refuted": [],
+  "unproven": [],
+  "reachableRegressions": [],
+  "findings": [
+    {
+      "severity": "high",
+      "category": "correctness",
+      "location": "app/kudos/components/highlight-carousel.tsx:77",
+      "summary": "A stale currentIndex survived a filter change because HighlightSection reconciles the same component instance rather than remounting it, so items[currentIndex] was undefined and the card threw a render-time TypeError on kudo.hashtagLabels.slice(). Fixed by clamping the index during render; two regression tests added and validated as a negative control (they fail with the exact predicted TypeError when the clamp is reverted).",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "medium",
+      "category": "correctness",
+      "location": "app/kudos/components/use-canvas-pan-zoom.ts:46",
+      "summary": "preventDefault() was called inside a React onWheel handler, but React registers its root wheel listener with passive: true (confirmed in the installed react-dom-client.development.js), so the call was ignored — wheel zoom did nothing while the page scrolled beneath the canvas. Fixed with a native listener registered { passive: false } via a ref; verified in-browser (scale 1 to 1.24, defaultPrevented true).",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "medium",
+      "category": "correctness",
+      "location": "app/kudos/components/highlight-kudo-card.tsx:123",
+      "summary": "bodyHtml was rendered inside a <p>, but Tiptap always wraps its output in <p> tags. A <p> inside a <p> is invalid HTML, so the browser's parser hoisted the inner element out and the hydrated DOM stopped matching the server string, making React discard and re-render the tree. Fixed to a <div>; console errors went 1 to 0.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "low",
+      "category": "test-quality",
+      "location": "app/kudos/components/spotlight-cloud.test.tsx:53",
+      "summary": "Mock component stubs were typed as `any`, which would let a stub silently drift from the real component's prop contract. Replaced with the real exported prop types via type-only imports (unaffected by vi.mock). Also cleared eight unused-variable warnings, restoring lint to 0 errors and 0 warnings.",
+      "disposition": "Accept"
+    },
+    {
+      "severity": "low",
+      "category": "coverage",
+      "location": "plans/260730-1211-kudos-live-board/evidence/browser-verification.md:1",
+      "summary": "The signed-in UI path (heart toggle, real sidebar numbers, compose modal) was not exercised through a browser, because /login is Google OAuth only and there is no scriptable local sign-in. Covered instead at the RLS layer by verify-heart-clawback.sql running as the authenticated role with a real JWT claim, which is stronger evidence for the rules themselves but not the same as clicking the button. Recorded explicitly rather than left implicit.",
+      "disposition": "Defer"
+    }
+  ],
+  "riskGate": {
+    "touchesSensitiveArea": true,
+    "signoffRequired": true,
+    "humanSignedOff": true
+  }
+}

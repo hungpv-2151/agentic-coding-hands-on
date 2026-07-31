@@ -1,0 +1,58 @@
+{
+  "task": "Implement the Sun* Kudos Live Board at /kudos (MoMorph screen MaZUn5xHXZ plus three dropdown frames): hero + write bar + Sunner search, a HIGHLIGHT KUDOS carousel of the 5 most-hearted Kudos with hashtag and department filters, an interactive SPOTLIGHT word cloud, an infinite-scroll ALL KUDOS feed with hearts and galleries, and a personal stats sidebar. Public to read, signed-in to interact, Vietnamese and English.",
+  "mode": "code",
+  "acceptanceCriteria": [
+    "The /kudos route renders all five board sections from live data, replacing the ComingSoon stub",
+    "A signed-out visitor can read the whole board; the heart button is disabled and the sidebar shows an em dash rather than a misleading zero",
+    "An anonymous Kudo never discloses its sender through any read path, including the realtime broadcast payload, and the same masking holds for a signed-in non-author",
+    "Selecting a hashtag or department filter narrows both the HIGHLIGHT carousel and the ALL KUDOS feed, and resets the carousel to page 1",
+    "The heart rules hold: one heart per user per Kudo, a sender may never heart their own, each heart credits the Kudo sender, and un-hearting claws back exactly the weight that was credited even across a special day",
+    "New Kudos and heart changes reach an open page without a reload, and a realtime failure degrades to a static board rather than an error",
+    "The board is bilingual with identical key sets in both locale bundles, Vietnamese by default",
+    "All 9 migrations and the seeds apply cleanly from scratch, with and without SUPABASE_EXTRA_SEEDS",
+    "Lint and typecheck are clean, the full test suite passes with no regressions, and every source file stays under 200 lines"
+  ],
+  "touchpoints": [
+    "app/kudos/page.tsx",
+    "app/kudos/[id]/page.tsx",
+    "app/kudos/kudos-board.tsx",
+    "app/kudos/use-board-interactions.ts",
+    "app/kudos/actions.ts",
+    "app/kudos/components/",
+    "components/hero-badge.tsx",
+    "components/rules-hero-tier-list.tsx",
+    "types/kudos-board.ts",
+    "types/i18n.ts",
+    "utils/i18n.ts",
+    "utils/kudos/",
+    "locales/vi/kudos-board.json",
+    "locales/en/kudos-board.json",
+    "supabase/migrations/20260731104700_create_departments_catalog.sql",
+    "supabase/migrations/20260731104800_create_kudo_hearts_and_special_days.sql",
+    "supabase/migrations/20260731104900_extend_kudos_feed_and_profile_stats.sql",
+    "supabase/migrations/20260731105000_grant_public_kudos_board_reads.sql",
+    "supabase/migrations/20260731105100_broadcast_new_kudos.sql",
+    "supabase/seeds/common/hashtags.sql",
+    "supabase/seeds/dev/sunner-roster.sql",
+    "supabase/seeds/dev/zz-kudos-live-board.sql",
+    "package.json"
+  ],
+  "blastRadius": [
+    "public.kudos_feed was DROPPED and recreated, so every existing reader of that view is affected; its grants had to be re-issued because a DROP takes them with it",
+    "profiles.department became a foreign key to the new departments catalog, and non-matching values were nulled — the dev roster seed was rewritten to catalog codes",
+    "anon was granted read access for the first time in this repository, widening the public surface of kudos_feed, profile_kudos_stats, departments, kudo_hashtags, and column-scoped slices of hashtags and profiles",
+    "public.kudo_hearts was added to the supabase_realtime publication",
+    "HERO_ART was lifted out of components/rules-hero-tier-list.tsx into components/hero-badge.tsx, so the Thể lệ rules panel now imports it — rules-panel and rules-badge-grid tests exercise that path",
+    "utils/i18n.ts and types/i18n.ts gained a sixth message bundle, shared with every other localized surface",
+    "the official hashtag catalog was reseeded from 10 English placeholders to the design's 13 Vietnamese tags; the placeholders were demoted rather than deleted because kudo_hashtags.hashtag_id is on delete restrict",
+    "d3-cloud and @types/d3-cloud were added as the repository's first chart dependency"
+  ],
+  "contracts": [
+    "types/kudos-board.ts is the prop contract between the presentational sections and the query layer, and pins HERO_TIER_THRESHOLDS and HOA_THI_THRESHOLDS so UI and queries cannot drift",
+    "public.kudos_feed is the ONLY public read path over public.kudos and must mask every sender field together when is_anonymous",
+    "the kudo_created realtime broadcast payload carries the Kudo id and nothing else",
+    "kudo_images.storage_path never leaves the server: utils/kudos/signed-image-urls.ts reads and signs it with the service role in one server-only module",
+    "toggleHeart derives the actor from the session and never accepts a client-supplied profile id",
+    "both locale bundles must carry identical key sets, enforced by utils/kudos-board-locale-parity.test.ts"
+  ]
+}
