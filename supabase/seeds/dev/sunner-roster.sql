@@ -21,18 +21,28 @@
 --      second, emptier profile beside it.
 
 -- 1. The roster ---------------------------------------------------------------
+--
+-- Departments are CATALOG CODES from public.departments, not free text.
+-- They used to read 'Sun* Vietnam · Development' and the like, which predated the
+-- catalog and matched nothing in it. Since profiles.department is now an FK, those
+-- values would either fail the constraint or be nulled by the catalog migration's
+-- orphan sweep — leaving the department filter with nothing to filter on.
+--
+-- The ten below are spread deliberately across different catalog entries so the
+-- Live Board's "Phòng ban" filter is actually demonstrable locally: pick any one
+-- and exactly one Sunner's Kudos should remain.
 insert into public.profiles (email, full_name, department)
 values
-  ('nguyen.van.an@sun-asterisk.com',     'Nguyễn Văn An',      'Sun* Vietnam · Development'),
-  ('tran.thi.binh@sun-asterisk.com',     'Trần Thị Bình',      'Sun* Vietnam · Design'),
-  ('le.hoang.cuong@sun-asterisk.com',    'Lê Hoàng Cường',     'Sun* Vietnam · Development'),
-  ('pham.minh.duc@sun-asterisk.com',     'Phạm Minh Đức',      'Sun* Vietnam · QA'),
-  ('hoang.thu.ha@sun-asterisk.com',      'Hoàng Thu Hà',       'Sun* Vietnam · Business'),
-  ('vu.quang.huy@sun-asterisk.com',      'Vũ Quang Huy',       'Sun* Vietnam · Development'),
-  ('dang.thi.lan@sun-asterisk.com',      'Đặng Thị Lan',       'Sun* Vietnam · HR'),
-  ('bui.van.nam@sun-asterisk.com',       'Bùi Văn Nam',        'Sun* Vietnam · Development'),
-  ('do.thi.oanh@sun-asterisk.com',       'Đỗ Thị Oanh',        'Sun* Vietnam · Marketing'),
-  ('nguyen.thanh.phong@sun-asterisk.com','Nguyễn Thanh Phong', 'Sun* Vietnam · Management')
+  ('nguyen.van.an@sun-asterisk.com',     'Nguyễn Văn An',      'CEVC1'),
+  ('tran.thi.binh@sun-asterisk.com',     'Trần Thị Bình',      'CEVC1 - DSV'),
+  ('le.hoang.cuong@sun-asterisk.com',    'Lê Hoàng Cường',     'CEVC2'),
+  ('pham.minh.duc@sun-asterisk.com',     'Phạm Minh Đức',      'STVC - R&D'),
+  ('hoang.thu.ha@sun-asterisk.com',      'Hoàng Thu Hà',       'BDV'),
+  ('vu.quang.huy@sun-asterisk.com',      'Vũ Quang Huy',       'CEVC3'),
+  ('dang.thi.lan@sun-asterisk.com',      'Đặng Thị Lan',       'OPDC - HRD'),
+  ('bui.van.nam@sun-asterisk.com',       'Bùi Văn Nam',        'CEVC4'),
+  ('do.thi.oanh@sun-asterisk.com',       'Đỗ Thị Oanh',        'PAO - PEC'),
+  ('nguyen.thanh.phong@sun-asterisk.com','Nguyễn Thanh Phong', 'CTO')
 on conflict (email) do nothing;
 
 -- 2. Sign-in-able accounts for three of them ----------------------------------

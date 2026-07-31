@@ -7,6 +7,7 @@ import type {
   AwardsMessages,
   NotFoundMessages,
   KudosMessages,
+  KudosBoardMessages,
 } from "@/types/i18n";
 
 import loginVi from "@/locales/vi/login.json";
@@ -21,6 +22,8 @@ import notFoundVi from "@/locales/vi/not-found.json";
 import notFoundEn from "@/locales/en/not-found.json";
 import kudosVi from "@/locales/vi/kudos.json";
 import kudosEn from "@/locales/en/kudos.json";
+import kudosBoardVi from "@/locales/vi/kudos-board.json";
+import kudosBoardEn from "@/locales/en/kudos-board.json";
 
 // Locale is stored in the NEXT_LOCALE cookie (default Vietnamese, matching
 // the design). String tables live in locales/{vi,en}/*.json; this module
@@ -64,6 +67,21 @@ export const notFoundMessages: Record<Locale, NotFoundMessages> = {
 export const kudosMessages: Record<Locale, KudosMessages> = {
   vi: kudosVi,
   en: kudosEn,
+};
+
+/**
+ * Copy for the Kudos Live Board — a separate surface from the compose modal above.
+ *
+ * Cast for the same reason `awardsMessages` is: TypeScript widens imported JSON
+ * string literals, so the bundles arrive structurally compatible but not
+ * assignable without help. The cast's soundness is not taken on faith —
+ * `utils/kudos-board-locale-parity.test.ts` asserts both bundles carry exactly the
+ * same key set, so a typo or a missing key fails the suite rather than rendering
+ * as blank text on the board.
+ */
+export const kudosBoardMessages: Record<Locale, KudosBoardMessages> = {
+  vi: kudosBoardVi as KudosBoardMessages,
+  en: kudosBoardEn as KudosBoardMessages,
 };
 
 /** Read the active locale from the NEXT_LOCALE cookie (server-side). */
@@ -124,4 +142,13 @@ export async function getKudosMessages(): Promise<{
 }> {
   const locale = await getLocale();
   return { locale, t: kudosMessages[locale] };
+}
+
+/** Return the active locale plus its Kudos Live Board bundle (server-side). */
+export async function getKudosBoardMessages(): Promise<{
+  locale: Locale;
+  t: KudosBoardMessages;
+}> {
+  const locale = await getLocale();
+  return { locale, t: kudosBoardMessages[locale] };
 }
