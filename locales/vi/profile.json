@@ -1,0 +1,29 @@
+{
+  "eyebrow": "Sun* Annual Awards 2025",
+  "kudosTitle": "KUDOS",
+  "badges": {
+    "headingOwn": "Bộ sưu tập icon của tôi",
+    "headingOther": "Bộ sưu tập icon"
+  },
+  "stats": {
+    "kudosReceived": "Số Kudos bạn nhận được:",
+    "kudosSent": "Số Kudos bạn đã gửi:",
+    "heartsReceived": "Số tim bạn nhận được:",
+    "secretBoxesOpened": "Số Secret Box bạn đã mở:",
+    "secretBoxesUnopened": "Số Secret Box chưa mở:",
+    "openSecretBox": "Mở Secret Box"
+  },
+  "directions": {
+    "received": "Đã nhận ({count})",
+    "sent": "Đã gửi ({count})"
+  },
+  "writeBar": {
+    "placeholder": "Gửi lời cảm ơn và ghi nhận đến {name}"
+  },
+  "feed": {
+    "emptyReceived": "Hiện tại chưa có Kudos nào.",
+    "emptySent": "Bạn chưa gửi Kudos nào.",
+    "loadingMore": "Đang tải thêm…",
+    "endOfFeed": "Bạn đã xem hết tất cả Kudos."
+  }
+}

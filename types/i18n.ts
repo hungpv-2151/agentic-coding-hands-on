@@ -220,6 +220,80 @@ export interface KudosBoardMessages {
   };
 }
 
+/**
+ * Copy for the Profile page (`/profile`, MoMorph screen `3FoIx6ALVb`).
+ *
+ * Its own bundle rather than an addition to `KudosBoardMessages`, even though the
+ * two share the stats-row wording: the board bundle is shipped copy on a live
+ * route, and growing it to carry a second screen's strings makes every profile
+ * change an edit to the board's file.
+ *
+ * ONE ROUTE, TWO FACES — which is why `badges` carries two headings. The design
+ * writes the first-person "Bộ sưu tập icon của tôi", which would be wrong above
+ * someone else's badges, so the neutral variant ships alongside it. The direction
+ * labels stay person-neutral ("Đã nhận"/"Đã gửi", as the design already writes
+ * them) and read correctly on both faces.
+ *
+ * Card copy is NOT duplicated here. The profile feed renders the board's
+ * `KudoPostCard`, so it reads `KudosBoardMessages.card` — one hoa-thị tooltip in
+ * the codebase, not two that can drift.
+ */
+export interface ProfileMessages {
+  /** "Sun* Annual Awards 2025" — the small line above the KUDOS heading. */
+  eyebrow: string;
+  /** The section heading itself (`mms_C.2`). */
+  kudosTitle: string;
+  badges: {
+    /** First-person, for your own profile. */
+    headingOwn: string;
+    /** Neutral, for another Sunner's. */
+    headingOther: string;
+  };
+  /**
+   * The "Thống kê" card (`mms_B`) — CALLER-ONLY, second-person throughout.
+   *
+   * Matches `ProfileStatsLabels` in `app/profile/components/profile-stats-card.tsx`
+   * field for field: the card hardcodes no copy, so this is the whole of what it
+   * renders. There is no `title` — "Thống kê" is the Figma frame's name, not a
+   * visible heading in the design.
+   */
+  stats: {
+    kudosReceived: string;
+    kudosSent: string;
+    heartsReceived: string;
+    secretBoxesOpened: string;
+    secretBoxesUnopened: string;
+    openSecretBox: string;
+  };
+  directions: {
+    /**
+     * Carries a `{count}` placeholder.
+     *
+     * These double as the dropdown's accessible name: `BoardFilterDropdown` labels its
+     * listbox with the trigger text, and the trigger shows the ACTIVE direction — so
+     * "Đã nhận (12)" is already a fair description of the control. A separate
+     * aria-label string was written and then removed rather than left unread.
+     */
+    received: string;
+    /** Carries a `{count}` placeholder. Rendered on your own profile only. */
+    sent: string;
+  };
+  writeBar: {
+    /** Carries a `{name}` placeholder — the Sunner being thanked. */
+    placeholder: string;
+  };
+  feed: {
+    /** Per-direction, because "no Kudos yet" and "you have sent none" differ. */
+    emptyReceived: string;
+    emptySent: string;
+    loadingMore: string;
+    endOfFeed: string;
+  };
+  // No `hero` block: `ProfileHero` takes no copy at all. It labels the avatar from
+  // the name it already renders and omits a null department rather than printing a
+  // placeholder — so there is nothing here to translate.
+}
+
 /** String table for the `/awards` page ("Hệ thống giải thưởng SAA 2025"). */
 export interface AwardsMessages {
   /** Small muted line above the heading, e.g. "Sun* Annual Awards 2025". */
