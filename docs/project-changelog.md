@@ -2,6 +2,90 @@
 
 All notable changes to this project are recorded here, most recent first.
 
+## 2026-07-31 (later)
+
+### feat: Profile page (`/profile`)
+
+Branch: `main` (pending commit)
+
+- New "Profile bản thân" screen (MoMorph screenId `3FoIx6ALVb`, Figma node `362:5037`) — **one route,
+  two faces.** No `?id` renders the signed-in viewer's own profile; `?id={profileId}` renders another
+  Sunner's, which is where the board's own links already point (`app/kudos/use-board-interactions.ts`
+  → `openProfile`). Replaces the `ComingSoon` stub that had stood at `/profile` since the 2026-07-22
+  homepage entry. Self view: keyvisual hero (avatar, name, department, Hero tier badge, hoa-thị
+  stars), a 6-slot badge collection (all greyed — the Secret Box that awards them is deferred, same
+  treatment as the board sidebar), a personal statistics card, and a KUDOS section with a
+  Received/Sent dropdown over an infinite-scroll feed. Other-Sunner view: the same hero and badge row
+  (heading switches to a neutral, non-possessive form), but the whole statistics card is REPLACED by
+  a write-Kudo bar (`ProfileWriteBar` → the existing `KudoModalContainer`, that person pre-selected as
+  recipient) and the KUDOS section offers Received only.
+- **Sent is self-only, for a privacy reason.** `public.kudos_feed` masks `sender_id` when a Kudo is
+  anonymous, but `public.profile_kudos_stats.kudos_sent` counts those Kudos because it reads the base
+  table — so rendering "Đã gửi (25)" beside 20 visible cards on a stranger's profile would publish how
+  many Kudos that person sent anonymously. Other profiles therefore offer no Sent option and no sent
+  count at all (`ProfileView.counts.sent` is `null`, never `0`) — the leak is closed by removing the
+  surface, not by adjusting the number.
+- **A new database object.** `supabase/migrations/20260731152000_create_own_sent_kudos_feed.sql` adds
+  `public.own_sent_kudos_feed` — a definer view (`security_invoker = false`) whose column list is
+  IDENTICAL to `public.kudos_feed`, so the existing row mapper (`board-kudo-mapper.ts`) works
+  unchanged. Two differences from `kudos_feed`: the filter `where sender_id =
+  public.current_profile_id()` lives INSIDE the view — that is the security boundary, deliberately
+  not in application code, so one Sunner cannot request another's sent list — and sender fields are
+  not masked, because every row in it belongs to whoever is reading. `anon` is explicitly revoked
+  (the predicate would return zero rows for it anyway, but the revoke says the decision out loud
+  rather than leaving it to that accident); `authenticated` gets select only. This exists because a
+  `.eq("sender_id", me)` filter against `kudos_feed` silently drops the caller's own anonymous Kudos.
+- `utils/profile/profile-view.ts` is the ONE place that relaxes `utils/kudos/board-stats.ts`'s rule
+  against taking a profile id from a request — this page legitimately needs another person's counters
+  for their badge tier and stars. Justified on three grounds the module's own comment spells out:
+  `profile_kudos_stats` carries counts, not identities; it is already granted to `authenticated`; and
+  `/profile` is session-gated. The stats CARD itself stays caller-only.
+- New modules: `app/profile/{page,profile-screen,use-profile-interactions,actions,profile-directions}`,
+  `app/profile/components/*` (5 presentational components: hero, badge row, stats card, write bar,
+  KUDOS section header), `types/profile.ts`,
+  `utils/profile/{profile-target,profile-view,profile-feed,profile-badges}.ts`,
+  `locales/{vi,en}/profile.json` + a new `getProfileMessages()` (`utils/i18n.ts`).
+- **Shared code extended, backward compatible:** `KudoModalContainer` gained an optional
+  `presetRecipient` prop (defaults to `null`; existing call sites — homepage FAB, board write bar —
+  pass nothing and are unaffected); `BoardFeedLoader`'s `filters` prop became a `loadPage(cursor)`
+  callback so the board and the profile feed share one infinite-scroll implementation instead of two
+  that could drift apart; `AllKudosSection`'s `eyebrow`/`title` became optional so the profile page
+  can supply its own section header (`ProfileKudosHeader`, which also carries the direction dropdown)
+  instead of rendering a duplicate one.
+- Malformed or unknown `?id` → 404 (`getProfileTarget`'s UUID check runs before any query — an
+  unvalidated id reaching a `uuid` column would otherwise 500); a self `?id` canonicalizes to the self
+  view rather than showing a stranger's version of your own page.
+- `npx tsc --noEmit`, `npm run lint` (0 errors, 1 harmless warning), `npx vitest run` (709 tests / 49
+  files, was 584/37), and `npm run build` all pass — `/profile` lists as dynamic in the build output,
+  the same reason `/kudos` does (a TTL-bounded signed image URL on any card with an attachment). New
+  SQL evidence script
+  `plans/260731-1423-profile-page/evidence/verify-own-sent-feed-is-caller-scoped.sql` (7/7 assertions)
+  proves the view is definer, column-identical to `kudos_feed`, `anon`-revoked, and that two different
+  caller sessions get disjoint "sent" results. Reviewer verdict: SEALED, 0 critical.
+
+**Impact:** additive — new private route replacing a stub, no gate change (`/profile` stays absent
+from `PUBLIC_ROUTES`, unchanged). One new migration (the 10th in this repo) and one new grant
+decision layered on the existing Kudos schema; no existing table, view, or policy was altered.
+`KudoModalContainer`, `BoardFeedLoader`, and `AllKudosSection` are now shared by three call sites
+(homepage, board, profile) instead of two — a future change to any of the three now needs to consider
+all of them.
+
+**Known limitations:** the profile page's signed-in interactive behavior (heart toggle, Secret Box
+button, a real submit through the pre-filled compose modal) inherits the same not-browser-verified gap
+as the board and the compose modal before it — this project is Google OAuth-only with no scriptable
+local sign-in. What *was* verified: `tsc`/lint/tests/build all green, and the SQL evidence script
+proving the new view's caller-scoping live against a local database. Badge unlocking, the Secret Box,
+and moderation status (`ProfileKudoStatus`) remain unbuilt, matching the same deferrals already
+recorded for the Kudos Live Board.
+
+**Docs:** `docs/system-architecture.md` updated — Components table (the former "Auth-guarded stub"
+row replaced with the real Profile page entry), a new "Profile page" subsection under "Data layer"
+covering `own_sent_kudos_feed` and the `profile-view.ts` relaxation, the Project layout `utils/`
+group, and the Test infrastructure total (709/49). `docs/features/kudos.md` — one cross-reference
+added noting `/profile` as a second consumer of `profile_kudos_stats` and of the new view.
+`docs/deployment.md` — a short note that a 10th migration now ships; the file's existing pre-deploy
+checklist (verified against an earlier commit) is left otherwise untouched.
+
 ## 2026-07-31
 
 ### feat: Kudos Live Board (`/kudos`)

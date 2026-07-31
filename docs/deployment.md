@@ -84,6 +84,12 @@ is validated at migration time and could not depend on a seed that runs afterwar
 `SUPABASE_EXTRA_SEEDS` env var, so they are **not** pushed to production. That split is
 deliberate — do not widen it.
 
+> **Update (Profile page, 2026-07-31, later than the checklist below):** a 10th migration,
+> `20260731152000_create_own_sent_kudos_feed.sql`, shipped after this doc's pre-deploy checklist
+> was last verified against `dcbec33` (which had 9). `db push --include-seed` still applies
+> everything in one command — no new step — but "9 migrations"/"all 9" anywhere below predates it;
+> read those as historical to that verification run, not as the current count.
+
 ## Environment Variables
 
 Set these in Vercel → Project → Settings → Environment Variables. Apply to
@@ -125,6 +131,39 @@ NEXT_PUBLIC_LAUNCH_AT=2026-07-25T09:00:00+07:00
 ```
 
 ## Google OAuth after deploying
+
+### Step 0 — enable the Google provider ON the hosted project
+
+**This is the step that looks already done and is not.** `supabase/config.toml` contains
+`[auth.external.google] enabled = true`, which makes the provider appear configured — but
+that file drives the **local** stack only. `supabase db push` pushes migrations; it never
+pushes auth configuration. A hosted project starts with every external provider disabled.
+
+Symptom if you skip it — clicking "Sign in with Google" returns:
+
+```json
+{"code":400,"error_code":"validation_failed","msg":"Unsupported provider: provider is not enabled"}
+```
+
+That error comes from **Supabase**, not from Google, and it fires before Google is ever
+contacted. Adding the callback URL in Google Console does not fix it; the two are different
+halves of the same handshake.
+
+Fix: Supabase Dashboard → Authentication → Sign In / Providers → **Google** → enable it, then
+paste the same **Client ID** and **Client Secret** you use locally (the `GOOGLE_CLIENT_ID` /
+`GOOGLE_CLIENT_SECRET` pair in your `.env.local`) and Save.
+
+Verify from the terminal rather than by clicking around — this endpoint is authoritative:
+
+```bash
+curl -s -H "apikey: <NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY>" \
+  "https://<project-ref>.supabase.co/auth/v1/settings" | python3 -m json.tool
+```
+
+`external.google` must read `true`. Before enabling, the whole `external` map is empty —
+which is exactly how this was diagnosed.
+
+### Then the two allowlists
 
 The app derives its redirect from the request's `origin` header
 (`app/login/actions.ts`), so it adapts to whatever domain Vercel gives you — no
@@ -185,8 +224,12 @@ Verified on 2026-07-31 against `main` at `dcbec33`:
 - [x] Production deploy `READY`; `/` and `/kudos` both 200 (with a protection bypass token)
 - [ ] **Deployment Protection disabled** — see the warning above; the board is currently
       behind Vercel SSO
+- [x] Google authorized redirect URI added in Google Console:
+      `https://gsgdvnsajcxegaonhybv.supabase.co/auth/v1/callback`
+- [ ] **Google provider ENABLED in the Supabase dashboard** — verified absent on 2026-07-31
+      (`/auth/v1/settings` returned an empty `external` map). This is the current sign-in
+      blocker; see "Step 0" above
 - [ ] Supabase Site URL + Redirect URLs set to the production alias
-- [ ] Google authorized redirect URI points at the Supabase project
 - [ ] Sign-in verified end to end on the deployed domain
 
 ### What the deployed board actually rendered
