@@ -1,0 +1,39 @@
+{
+  "commands": [
+    {
+      "command": "npx tsc --noEmit",
+      "exitCode": 0,
+      "status": "pass",
+      "summary": "TypeScript strict type-check clean",
+      "ts": "1970-01-01T00:00:00.000Z"
+    },
+    {
+      "command": "npm run lint",
+      "exitCode": 0,
+      "status": "pass",
+      "summary": "ESLint clean",
+      "ts": "1970-01-01T00:00:00.000Z"
+    },
+    {
+      "command": "npx vitest run",
+      "exitCode": 0,
+      "status": "pass",
+      "summary": "vitest: 49 files, 709 tests, all passed",
+      "ts": "1970-01-01T00:00:00.000Z"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "status": "pass",
+      "summary": "Next production build succeeded; /profile is dynamic (server-rendered on demand)",
+      "ts": "1970-01-01T00:00:00.000Z"
+    },
+    {
+      "command": "docker exec -i supabase_db_agentic-coding-live-demo psql -U postgres -d postgres -X -q -v ON_ERROR_STOP=1 -f - < plans/260731-1423-profile-page/evidence/verify-own-sent-feed-is-caller-scoped.sql",
+      "exitCode": 0,
+      "status": "pass",
+      "summary": "own_sent_kudos_feed: all 7 claims pass (caller-scoped under two live sessions, anonymous Kudos included, kudos_feed masking intact, anon revoked, column parity)",
+      "ts": "1970-01-01T00:00:00.000Z"
+    }
+  ]
+}
