@@ -1,12 +1,14 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { BoardFeedLoader } from "./board-feed-loader";
-import type { BoardKudo } from "@/types/kudos-board";
+import type { BoardFeedPage, BoardKudo } from "@/types/kudos-board";
 
-// Mock the server action
-vi.mock("../actions", () => ({
-  loadMoreBoardFeed: vi.fn(),
-}));
+/**
+ * The loader no longer reaches for a server action itself — where pages come from
+ * arrives as `loadPage`, so there is nothing left to mock. This stub stands in for
+ * a caller that has no further pages.
+ */
+const loadNothing = async (): Promise<BoardFeedPage> => ({ items: [], nextCursor: null });
 
 function createKudo(overrides: Partial<BoardKudo> = {}): BoardKudo {
   return {
@@ -49,7 +51,7 @@ describe("BoardFeedLoader", () => {
         <BoardFeedLoader
           initialItems={initialKudos}
           initialCursor="next-cursor"
-          filters={{ hashtag: null, department: null }}
+          loadPage={loadNothing}
           heartOverrides={{}}
           renderFeed={(kudos) => (
             <div data-testid="feed">
@@ -74,7 +76,7 @@ describe("BoardFeedLoader", () => {
         <BoardFeedLoader
           initialItems={[]}
           initialCursor={null}
-          filters={{ hashtag: null, department: null }}
+          loadPage={loadNothing}
           heartOverrides={{}}
           renderFeed={() => <div />}
           loadingLabel="Loading..."
@@ -94,7 +96,7 @@ describe("BoardFeedLoader", () => {
         <BoardFeedLoader
           initialItems={initialKudos}
           initialCursor={null}
-          filters={{ hashtag: null, department: null }}
+          loadPage={loadNothing}
           heartOverrides={{}}
           renderFeed={(kudos) => <div data-testid="feed">{kudos.length} items</div>}
           loadingLabel="Loading..."
@@ -110,7 +112,7 @@ describe("BoardFeedLoader", () => {
         <BoardFeedLoader
           initialItems={[]}
           initialCursor={null}
-          filters={{ hashtag: null, department: null }}
+          loadPage={loadNothing}
           heartOverrides={{}}
           renderFeed={(kudos) => <div data-testid="feed">{kudos.length} items</div>}
           loadingLabel="Loading..."
@@ -126,7 +128,7 @@ describe("BoardFeedLoader", () => {
         <BoardFeedLoader
           initialItems={[]}
           initialCursor="next"
-          filters={{ hashtag: null, department: null }}
+          loadPage={loadNothing}
           heartOverrides={{}}
           renderFeed={() => <div />}
           loadingLabel="Loading..."
@@ -139,14 +141,14 @@ describe("BoardFeedLoader", () => {
   });
 
   describe("component accepts props correctly", () => {
-    it("receives filters prop", () => {
-      const filters = { hashtag: "teamwork", department: null };
+    it("receives loadPage prop", () => {
+      const loadPage = loadNothing;
 
       render(
         <BoardFeedLoader
           initialItems={[]}
           initialCursor={null}
-          filters={filters}
+          loadPage={loadPage}
           heartOverrides={{}}
           renderFeed={() => <div>Feed</div>}
           loadingLabel="Loading..."
@@ -164,7 +166,7 @@ describe("BoardFeedLoader", () => {
         <BoardFeedLoader
           initialItems={initialKudos}
           initialCursor={null}
-          filters={{ hashtag: null, department: null }}
+          loadPage={loadNothing}
           heartOverrides={{
             "kudo-1": { hearted: true, count: 6 },
           }}
@@ -193,7 +195,7 @@ describe("BoardFeedLoader", () => {
         <BoardFeedLoader
           initialItems={[]}
           initialCursor={null}
-          filters={{ hashtag: null, department: null }}
+          loadPage={loadNothing}
           heartOverrides={{}}
           renderFeed={renderFeed}
           loadingLabel="Loading..."

@@ -8,6 +8,7 @@ import type {
   NotFoundMessages,
   KudosMessages,
   KudosBoardMessages,
+  ProfileMessages,
 } from "@/types/i18n";
 
 import loginVi from "@/locales/vi/login.json";
@@ -24,6 +25,8 @@ import kudosVi from "@/locales/vi/kudos.json";
 import kudosEn from "@/locales/en/kudos.json";
 import kudosBoardVi from "@/locales/vi/kudos-board.json";
 import kudosBoardEn from "@/locales/en/kudos-board.json";
+import profileVi from "@/locales/vi/profile.json";
+import profileEn from "@/locales/en/profile.json";
 
 // Locale is stored in the NEXT_LOCALE cookie (default Vietnamese, matching
 // the design). String tables live in locales/{vi,en}/*.json; this module
@@ -82,6 +85,21 @@ export const kudosMessages: Record<Locale, KudosMessages> = {
 export const kudosBoardMessages: Record<Locale, KudosBoardMessages> = {
   vi: kudosBoardVi as KudosBoardMessages,
   en: kudosBoardEn as KudosBoardMessages,
+};
+
+/**
+ * Copy for the Profile page — a third surface, separate from the board and the
+ * modal above.
+ *
+ * No cast needed, unlike `awardsMessages` and `kudosBoardMessages`: this bundle is
+ * all plain strings with no literal-union field, so the widened JSON types are
+ * already assignable. Parity between the two bundles is still asserted by
+ * `utils/profile-locale-parity.test.ts` — a missing key would type-check here and
+ * render as blank text on the page.
+ */
+export const profileMessages: Record<Locale, ProfileMessages> = {
+  vi: profileVi,
+  en: profileEn,
 };
 
 /** Read the active locale from the NEXT_LOCALE cookie (server-side). */
@@ -151,4 +169,13 @@ export async function getKudosBoardMessages(): Promise<{
 }> {
   const locale = await getLocale();
   return { locale, t: kudosBoardMessages[locale] };
+}
+
+/** Return the active locale plus its Profile-page bundle (server-side). */
+export async function getProfileMessages(): Promise<{
+  locale: Locale;
+  t: ProfileMessages;
+}> {
+  const locale = await getLocale();
+  return { locale, t: profileMessages[locale] };
 }

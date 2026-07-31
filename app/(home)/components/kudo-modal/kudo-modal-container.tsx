@@ -17,6 +17,19 @@ interface KudoModalContainerProps {
   onClose: () => void;
   onSubmitted?: (kudoId: string) => void;
   communityGuidelinesHref?: string;
+  /**
+   * Open with this Sunner already chosen as the recipient.
+   *
+   * For the write bar on another Sunner's profile page: you clicked "thank this
+   * person", so being asked who you meant would be a step backwards. Optional and
+   * defaulting to `null`, which is exactly the state the recipient field started in
+   * before — so the homepage FAB and the `/kudos` compose flow are unchanged.
+   *
+   * NOT a lock. The recipient field stays fully editable, because the honest reading
+   * of a pre-filled form is "we guessed, correct us" rather than "you may only
+   * thank this person".
+   */
+  presetRecipient?: KudoRecipient | null;
 }
 
 const SEARCH_DEBOUNCE_MS = 250;
@@ -33,10 +46,16 @@ export function KudoModalContainer({
   onClose,
   onSubmitted,
   communityGuidelinesHref,
+  presetRecipient = null,
 }: KudoModalContainerProps) {
-  const [recipientQuery, setRecipientQuery] = useState("");
+  // Seeded as INITIAL state, not synced by an effect. The modal is mounted fresh
+  // each time it opens (every call site renders it conditionally), so a later change
+  // to `presetRecipient` on a mounted modal would mean the recipient changing under
+  // someone mid-sentence — and an effect that overwrote their correction would be
+  // worse than not honouring the prop at all.
+  const [recipientQuery, setRecipientQuery] = useState(presetRecipient?.fullName ?? "");
   const [recipientOptions, setRecipientOptions] = useState<KudoRecipient[]>([]);
-  const [recipient, setRecipient] = useState<KudoRecipient | null>(null);
+  const [recipient, setRecipient] = useState<KudoRecipient | null>(presetRecipient);
 
   const [title, setTitle] = useState("");
   const [body, setBody] = useState({ html: "", text: "", mentionIds: [] as string[] });
@@ -84,6 +103,14 @@ export function KudoModalContainer({
     // flicker between clearing the query and the next result arriving.
     if (term === "") return;
 
+    // The box already holds the name of the person who is already selected, so
+    // there is nothing to look up. That happens right after picking an option (the
+    // handler writes the name into the query) and on mount with a `presetRecipient`
+    // — where a search would pop a suggestion list open over a field the sender did
+    // not touch. Typing anything changes the query away from the name and search
+    // resumes on the next keystroke.
+    if (term === recipient?.fullName.trim()) return;
+
     let live = true;
     const timer = setTimeout(async () => {
       const results = await searchKudoRecipients(term);
@@ -94,7 +121,7 @@ export function KudoModalContainer({
       live = false;
       clearTimeout(timer);
     };
-  }, [recipientQuery]);
+  }, [recipientQuery, recipient]);
 
   const translate = useCallback(
     (key: string | undefined) => (key ? (t.errors[key] ?? key) : undefined),

@@ -1,0 +1,61 @@
+{
+  "task": "Build the /profile screen: replace the ComingSoon stub with the real profile page — keyvisual hero, 6-slot badge collection, personal stats card, and a KUDOS section with a Received/Sent dropdown over an infinite-scroll feed. One route, two faces: /profile renders the signed-in viewer; /profile?id={profileId} renders another Sunner, where the stats card is replaced by a write-Kudo bar.",
+  "mode": "code",
+  "acceptanceCriteria": [
+    "/profile renders the viewer: hero (avatar, name, department, Hero tier, hoa-thi), badge row, stats card, KUDOS section with both directions, Received selected first.",
+    "/profile?id={other} renders that Sunner: hero, badge row with the neutral heading, write bar in place of the stats card, KUDOS section with Received only (no Sent option, no sent count).",
+    "/profile?id={self} canonicalizes to the self view rather than rendering a stranger's version of your own page.",
+    "A malformed or unknown ?id returns 404 via notFound(), never a 500.",
+    "Signed out redirects to /login (proxy.ts already gates the route; the page re-checks as defense in depth).",
+    "The write bar opens the existing Viet Kudo modal with the viewed Sunner pre-selected as recipient.",
+    "public.own_sent_kudos_feed is a definer view whose column list is identical to public.kudos_feed, filtered inside the view by sender_id = public.current_profile_id(), with anon revoked and select granted to authenticated only.",
+    "Your own Sent list includes the Kudos you sent anonymously; a second signed-in session never sees the first user's sent rows.",
+    "The Received feed returns identical card shapes to /kudos (same mapKudoRow, same KUDOS_FEED_COLUMNS, no divergence).",
+    "All 6 badge slots render grey from the real badge-*.png assets, driven by an unlockedBadges list that is empty today.",
+    "Secret Box rows read 0 / 0 with the button disabled, matching the board sidebar's existing deferral.",
+    "Empty states show the locale's per-direction copy rather than a bare feed.",
+    "Hearts, hashtag clicks, copy-link and the image lightbox behave as on /kudos, reusing the existing server action untouched.",
+    "locales/vi/profile.json and locales/en/profile.json carry matching key sets (asserted by a parity test, as the repo already does for kudos-board).",
+    "presetRecipient defaults to null so every existing KudoModalContainer call site keeps today's behaviour byte-for-byte.",
+    "Every new file stays under 200 lines.",
+    "npx tsc --noEmit, npm run lint, npm run test and npm run build all clean."
+  ],
+  "touchpoints": [
+    "app/profile/page.tsx",
+    "app/profile/profile-screen.tsx",
+    "app/profile/use-profile-interactions.ts",
+    "app/profile/components/**",
+    "types/profile.ts",
+    "types/i18n.ts",
+    "utils/i18n.ts",
+    "utils/profile/profile-target.ts",
+    "utils/profile/profile-view.ts",
+    "utils/profile/profile-feed.ts",
+    "utils/profile/profile-badges.ts",
+    "locales/vi/profile.json",
+    "locales/en/profile.json",
+    "supabase/migrations/20260731*_create_own_sent_kudos_feed.sql",
+    "app/(home)/components/kudo-modal/kudo-modal-container.tsx",
+    "public/assets/images/ (mms_3_Keyvisual export)"
+  ],
+  "blastRadius": [
+    "app/(home)/components/kudo-modal/kudo-modal-container.tsx is shared by the homepage FAB and the /kudos board compose flow — the new presetRecipient prop must be optional and inert when absent.",
+    "types/i18n.ts and utils/i18n.ts are imported by every page; adding a bundle must not reshape the existing exports.",
+    "Reused presentational components (BoardStatRow, BoardFilterDropdown, KudoPostCard, KudoPostPerson, KudoImageGallery, BoardFeedLoader, HeroBadge) are live on /kudos — the profile page composes them and must not alter their contracts.",
+    "The migration drops nothing but adds a definer view that bypasses RLS; a missing revoke on anon would widen the read surface for signed-out visitors.",
+    "app/kudos/use-board-interactions.ts already links to /profile?id={profileId}; that contract is what the ?id face must honour."
+  ],
+  "contracts": [
+    "ProfileHero({ fullName, department, avatarUrl, heroTier, hoaThi })",
+    "ProfileBadgeRow({ heading, badges: { slug, unlocked }[] }) — 6 slots",
+    "ProfileStatsCard({ stats, labels, onOpenSecretBox, secretBoxEnabled })",
+    "ProfileWriteBar({ placeholder, onWriteClick })",
+    "ProfileKudosHeader({ eyebrow, title })",
+    "getProfileTarget(searchParams) -> { profileId, isSelf } | null",
+    "getProfileView({ profileId, isSelf }) -> ProfileView (stats null unless isSelf)",
+    "getProfileFeedPage({ profileId, direction, cursor }) -> BoardFeedPage; direction 'sent' throws when not self",
+    "profileBadgeSlots(unlockedSlugs: string[]) -> ProfileBadgeSlot[]",
+    "public.own_sent_kudos_feed column list === KUDOS_FEED_COLUMNS so mapKudoRow works unchanged",
+    "KudoModalContainer gains optional presetRecipient?: KudoRecipient | null"
+  ]
+}

@@ -6,12 +6,15 @@ This doc focuses on the auth flow shipped on `feat/login-page-supabase`, the pre
 gate layered on top of it, the public SAA 2025 homepage (`feat/homepage-saa`) that the gate now
 opens onto, the awards page (`feat/awards-page`) the homepage's award grid deep-links into, the
 "Viết Kudo" modal (`feat/viet-kudo-modal`) — this repo's first database layer, see "Data layer"
-below (updated again 2026-07-30 for the identity-model fix and the login domain restriction) — and
-the Kudos Live Board (`feat/kudos-live-board`, added 2026-07-31), which turns `/kudos` from a
+below (updated again 2026-07-30 for the identity-model fix and the login domain restriction) — the
+Kudos Live Board (`feat/kudos-live-board`, added 2026-07-31), which turns `/kudos` from a
 `ComingSoon` stub into the first read path over that same anonymity-critical schema — see "Data
-layer" → "Kudos Live Board" below. For the feature-level write-up of the login screen (routes, env
-setup, local run steps) see `docs/features/login.md`; for the Kudos modal and board (fields, setup,
-evidence scripts) see `docs/features/kudos.md`.
+layer" → "Kudos Live Board" below — and the Profile page (added 2026-07-31, later the same day),
+which turns `/profile` from an auth-guarded stub into a real screen and adds a second definer view,
+`public.own_sent_kudos_feed`, on top of the same schema — see "Data layer" → "Profile page" below.
+For the feature-level write-up of the login screen (routes, env setup, local run steps) see
+`docs/features/login.md`; for the Kudos modal and board (fields, setup, evidence scripts) see
+`docs/features/kudos.md`.
 
 ## Next.js 16 note: `proxy.ts`, not `middleware.ts`
 
@@ -32,7 +35,7 @@ was removed and split across four new root folders shared by every screen:
 | `locales/{vi,en}/{login,home,prelaunch}.json` | Raw VN/EN string tables (data only), one JSON file per screen per locale. Loaded and typed by `utils/i18n.ts`. |
 | `styles/` | `theme.css` — Tailwind v4 `@theme` design tokens (named colors like `bg-ink`, `text-gold`, replacing prior inline arbitrary values). `fonts.ts` — shared `next/font` instances (`montserrat`, `montserratAlternates`, `geistSans`, `geistMono`), consolidating what were previously 9 separate module-scope font loads into one. |
 | `types/` | Domain types: `i18n.ts`, `launch.ts`, `countdown.ts`, `awards.ts`, `account.ts`, `fab.ts`. (`navigation.ts` was deleted 2026-07-27 — dead code; the nav-item type now lives as `SiteNavItem`, exported from `components/site-nav.tsx`.) `awards.ts` was expanded 2026-07-29 for the `/awards` page: `AWARD_SLUGS` (a frozen `as const` tuple, the single source of truth for the slug type, the image table's key set, and the tests), `AwardSlug`, `AwardPrize`, `AwardQuantity`, `AwardDetail`. |
-| `utils/` | `i18n.ts` (locale JSON loaders + `getLocale()`), `launch.ts` (site-open gate / ceremony countdown helpers, moved from `lib/launch.ts`), `locale-actions.ts` (the `setLocale` Server Action), `use-modal-dialog.ts` (shared modal-dialog behavior hook, added 2026-07-28 — see "Modal dialogs" under Homepage), `award-name-images.ts` (frozen award-name raster lookup table, added 2026-07-29 — see "Awards page" below), alongside the pre-existing `utils/supabase/{client,server}.ts`. |
+| `utils/` | `i18n.ts` (locale JSON loaders + `getLocale()`), `launch.ts` (site-open gate / ceremony countdown helpers, moved from `lib/launch.ts`), `locale-actions.ts` (the `setLocale` Server Action), `use-modal-dialog.ts` (shared modal-dialog behavior hook, added 2026-07-28 — see "Modal dialogs" under Homepage), `award-name-images.ts` (frozen award-name raster lookup table, added 2026-07-29 — see "Awards page" below), `profile/{profile-target,profile-view,profile-feed,profile-badges}.ts` (added 2026-07-31, later the same day as the Live Board — see "Data layer" → "Profile page" below), alongside the pre-existing `utils/supabase/{client,server}.ts`. |
 | `public/assets/{images,icons}` | Shared static assets, consolidated 2026-07-27 — every raster image lives in `public/assets/images/`, every SVG in `public/assets/icons/`. Replaces the prior per-screen split (`public/{home,login,prelaunch}/`, now gone); all code references use `/assets/...` paths. 2026-07-29 added the six `award-ring-*.png` ring backgrounds and `icon-{quantity,prize,nav-target}.svg` for the awards page. |
 
 `lib/` no longer exists in this repo.
@@ -59,8 +62,12 @@ Live Board (2026-07-31) added the next block — one suite per component/hook un
 `app/kudos/components/*.test.tsx` and `utils/kudos/*.test.ts` (feed cursor, hero-tier thresholds,
 signed-image-urls, board-realtime), plus two regression tests for the highlight-carousel crash (see
 "Data layer" → "Kudos Live Board" → "Bugs found and fixed" below), added specifically to fail
-without that fix and confirmed to do so. Current total: **584 tests across 37 files** (was 383/21
-before the Kudos Live Board).
+without that fix and confirmed to do so. The Profile page (2026-07-31, later the same day) added the
+next block — `app/profile/**/*.test.tsx` (hero, badge row, stats card, write bar, KUDOS header, the
+full `ProfileScreen`) and `utils/profile/*.test.ts` (target resolution, the view read model, the
+Received/Sent feed, badge slots), plus a dedicated `kudo-modal-preset-recipient.test.tsx` covering
+`KudoModalContainer`'s new `presetRecipient` prop on all three of its call sites. Current total:
+**709 tests across 49 files** (was 584/37 before the Profile page).
 
 ## Components
 
@@ -81,7 +88,7 @@ before the Kudos Live Board).
 | Awards page | `app/awards/page.tsx` + `app/awards/components/*` | Public "Hệ thống giải thưởng SAA 2025" page (MoMorph screenId `zFYDgyj_pD`, Figma node `313:8436`), added 2026-07-29, replacing the prior `ComingSoon` stub. Async Server Component: `SiteHeader` → `AwardsHero` → sticky `AwardCategoryNav` (Client Component, scroll-spy) + six `AwardCardDetail` cards → shared `KudosSection` → `SiteFooter`. Bilingual via `getAwardsMessages()`. See "Awards page" under Homepage below for the load-bearing anchor contract and scroll mechanics. |
 | Kudos Live Board | `app/kudos/page.tsx` + `app/kudos/kudos-board.tsx` + `app/kudos/components/*` | Public "Sun* Kudos - Live board" (MoMorph screenId `MaZUn5xHXZ`, Figma node `2940:13431`), added 2026-07-31, **replacing the prior `ComingSoon` stub** — `app/kudos/[id]/page.tsx` (Kudo detail) is the new stub instead, see the Public stubs row below. Public to read, signed-in to interact. `app/kudos/page.tsx` is an async Server Component; `kudos-board.tsx` (client, split into `use-board-interactions.ts` to hold the 200-line rule) composes: `board-hero.tsx` + `sunner-search.tsx` (hero, write bar reusing the existing `KudoModalContainer` unchanged, Sunner search); `highlight-*.tsx` + `board-filter-dropdown.tsx` (the 5-most-hearted carousel with hashtag/department filters); `spotlight-*.tsx` (d3-cloud word cloud, split into `use-spotlight-layout.ts` + `use-canvas-pan-zoom.ts`); `kudo-post-*.tsx` + `kudo-image-gallery.tsx` + `hero-badge.tsx` (infinite-scroll feed); `board-sidebar*.tsx` + `leaderboard-list.tsx` (personal stats). Full schema/anonymity/realtime write-up: "Data layer" → "Kudos Live Board" below. |
 | Public stubs | `app/kudos/[id]/page.tsx` | "Coming soon" placeholder (`app/coming-soon.tsx`) — Kudo detail page, out of scope for the Live Board. `app/kudos/page.tsx` was the stub here until 2026-07-31 — see the Kudos Live Board row above. (`app/awards/page.tsx` was the other stub here until 2026-07-29 — see the Awards page row above.) |
-| Auth-guarded stub | `app/profile/page.tsx` | "Coming soon" placeholder opened from the account menu. Re-checks `auth.getUser()` server-side (defense in depth beyond `proxy.ts`), redirects to `/login` if no session. |
+| Profile page | `app/profile/page.tsx` + `app/profile/{profile-screen,use-profile-interactions,actions,profile-directions}.ts(x)` + `app/profile/components/*` | Private "Profile bản thân" (MoMorph screenId `3FoIx6ALVb`, Figma node `362:5037`), added 2026-07-31 (later the same day as the Live Board), **replacing the prior auth-guarded `ComingSoon` stub**. **One route, two faces:** no `?id` renders the caller's own profile, `?id={profileId}` renders another Sunner's (where the board's `openProfile` already links). `page.tsx` re-checks `auth.getUser()` server-side (defense in depth beyond `proxy.ts`, which already keeps `/profile` off `PUBLIC_ROUTES`) and does every read; `profile-screen.tsx` is the client shell branching once on `view.stats !== null` between a caller-only stats card and a write-Kudo bar (`ProfileWriteBar` → `KudoModalContainer`, that Sunner pre-selected via the new `presetRecipient` prop). Reuses the board's `BoardFeedLoader`/`AllKudosSection`/hero-tier helpers for the KUDOS feed and badge row rather than reimplementing them. Full schema write-up: "Data layer" → "Profile page" below. |
 | Protected page | `app/todo/page.tsx` + `app/todo/actions.ts` | Re-checks `auth.getUser()` server-side (defense in depth beyond `proxy.ts`) and exposes `logout`. No longer the post-login destination (see Route guard details), but still reachable directly by a signed-in user. |
 | Launch gate helpers | `utils/launch.ts` | Pure `getLaunchStatus()` / `getLaunchAt()` — resolves `"unset" \| "before" \| "after"` from `NEXT_PUBLIC_LAUNCH_AT` (site-open instant). `getEventAt()` resolves the separate `NEXT_PUBLIC_EVENT_AT` (homepage ceremony instant) — see "Site-open gate vs. homepage ceremony countdown" below. `POST_LAUNCH_PATH` (where the gate sends everyone once open) is now `"/"`. Shared by `proxy.ts`, `app/prelaunch/page.tsx`, and `app/(home)/page.tsx`; no shared mutable state. Moved from `lib/launch.ts`. |
 | Countdown page | `app/prelaunch/page.tsx` + `app/prelaunch/countdown.tsx` | Server component renders for everyone — no session required (the site-open gate blocks the whole site pre-launch, not just protected routes). Redirects to `/` once launch status is `"after"`; renders a plain 403 fallback when `"unset"`, otherwise renders the client `Countdown`, which ticks every second (zero-padded DAYS/HOURS/MINUTES) and `router.replace("/")` once the instant passes. |
@@ -220,8 +227,13 @@ The guard checks the site-open gate first, then per-route auth — there is no l
   the `/prelaunch` countdown/403 fallback, `locales/{vi,en}/home.json` the homepage (nav, hero,
   account menu, footer), `locales/{vi,en}/awards.json` (added 2026-07-29, loaded via
   `getAwardsMessages()`) the six award cards' quantities/prizes/notes/descriptions and the category
-  nav labels, and `locales/{vi,en}/kudos.json` (added 2026-07-30, loaded via `getKudosMessages()`)
-  the "Viết Kudo" modal's field labels, hints, and toolbar tooltips. Field *validation errors* are
+  nav labels, `locales/{vi,en}/kudos.json` (added 2026-07-30, loaded via `getKudosMessages()`)
+  the "Viết Kudo" modal's field labels, hints, and toolbar tooltips, and
+  `locales/{vi,en}/profile.json` (added 2026-07-31, loaded via `getProfileMessages()`) the profile
+  page's own copy — the badge-row heading in both its first-person ("Bộ sưu tập icon của tôi") and
+  neutral other-Sunner forms, the KUDOS dropdown labels, and the feed's per-direction empty states.
+  The board's own bundle (`getKudosBoardMessages()`) is reused for card copy, since the profile
+  feed's cards ARE the board's cards. Field *validation errors* are
   the one exception to the "JSON holds the copy" split: `utils/kudos/validate-kudo-input.ts` returns
   error **keys** (e.g. `"titleTooLong"`), not localized sentences, so the server-side validator never
   needs to know the caller's locale — the modal container looks each key up in `t.errors` to render
@@ -291,8 +303,9 @@ homepage is still ticking down to a later `EVENT_AT`.
 - `app/kudos/page.tsx` was a public "coming soon" stub (shared `app/coming-soon.tsx`) linked from the
   homepage's nav, CTAs, and kudos section until 2026-07-31, when it became the Kudos Live Board — see
   "Components" above and "Data layer" → "Kudos Live Board" below; `app/kudos/[id]/page.tsx` is the
-  stub now. `app/profile/page.tsx` is still the stub pattern, auth-guarded (redirects to `/login` if
-  signed out), opened from the account menu. `app/awards/page.tsx` was the third stub here until
+  stub now. `app/profile/page.tsx` was the same stub pattern, auth-guarded, opened from the account
+  menu, until 2026-07-31 (later the same day) when it became the real Profile page — see "Components"
+  above and "Data layer" → "Profile page" below. `app/awards/page.tsx` was the third stub here until
   2026-07-29 — see "Awards page" below.
 
 ### Awards page (`app/awards/*`, added 2026-07-29)
@@ -683,6 +696,71 @@ regardless of what day that happens). `anon`'s grants were also queried directly
 `information_schema` rather than re-trusted from the migration. Total test count: **584 across 37
 files** (was 383/21 before this feature) — see "Test infrastructure" near the top of this doc.
 
+### Profile page (`/profile`, added 2026-07-31, later the same day as the Kudos Live Board)
+
+**A second read path over the same anonymity-critical schema**, and the second definer view built on
+top of it (`public.kudos_feed` was the first). One new migration —
+`20260731152000_create_own_sent_kudos_feed.sql` — 10 total with the four compose-modal migrations and
+the five Live Board ones.
+
+**`public.own_sent_kudos_feed` exists because `kudos_feed` cannot answer "what did I send."**
+`kudos_feed` NULLs `sender_id` for an anonymous Kudo, which is correct for a public feed but makes
+`.eq("sender_id", me)` silently drop the caller's own anonymous Kudos — a Sent list built that way
+would under-count against `profile_kudos_stats.kudos_sent`, which reads the base table and therefore
+counts them. The new view is a **definer view** (`security_invoker = false`), column-identical to
+`kudos_feed` so the existing row mapper (`board-kudo-mapper.ts`) reads it unchanged, with two
+deliberate differences:
+
+- **The filter `where sender_id = public.current_profile_id()` lives inside the view, not in
+  application code.** That is the actual security boundary — there is no profile-id parameter to
+  pass, so one Sunner cannot ask the view for another's sent list, whatever a Server Action does or
+  fails to do. `utils/profile/profile-feed.ts` additionally throws (rather than degrading to an empty
+  page) if it is ever asked for `direction: "sent"` on a `profileId` other than the caller's, so a
+  forged request fails loudly instead of looking like "they sent nothing."
+- **Sender fields are not masked here.** Every row in this view was written by the caller, so
+  `sender_id`/`sender_name`/etc. can only ever describe the person already reading it — masking would
+  hide nothing and would also stop the sender from seeing that their own anonymous Kudo displays as
+  anonymous, which the profile card is meant to show them.
+- `anon` is explicitly revoked and `authenticated` gets select only — the same grant shape as
+  `kudos_feed`. The revoke is not load-bearing today (`current_profile_id()` resolves to `null`
+  without a session, so an anon read would already return zero rows), but it says the decision out
+  loud rather than leaving public exposure to that accident, matching how the Live Board's own grants
+  are commented.
+
+**Why other Sunners' profiles have no Sent option at all, rather than a masked count.**
+`profile_kudos_stats.kudos_sent` counts anonymous Kudos (it reads the base table), so showing
+"Đã gửi (25)" next to 20 visible cards on a stranger's page would itself leak that 5 of their Kudos
+were sent anonymously — masking the *cards* doesn't mask the *count* beside them. `ProfileView.counts.sent`
+is therefore `null` (never `0`) on another Sunner's profile, and the page renders no Sent tab at all —
+the same "close it by removing the surface" instinct the anonymity model already applies to
+`hashtags.created_by` and `storage.objects.owner` (see above).
+
+**`utils/profile/profile-view.ts` is the one place that relaxes `board-stats.ts`'s "never take a
+profile id from a request" rule**, and deliberately confined to that one function. The board's
+`getBoardStats()` refuses on principle to read anyone's counters but the caller's — its own docblock
+calls a violation of that "a bug in the shape of a feature." The profile page genuinely needs another
+Sunner's `distinct_senders`/`kudos_received` to compute *their* Hero tier and hoa-thị stars for the
+header everyone sees. The relaxation holds on three grounds, all of which have to keep holding:
+`profile_kudos_stats` carries counts, not identities; it is already granted to `authenticated` (and to
+`anon`, for the board); and `/profile` is session-gated (absent from `PUBLIC_ROUTES`). The **stats
+card** itself is not relaxed — it stays `null` for anyone but the caller, because every label on it is
+second-person ("Số Kudos **bạn** nhận được").
+
+**Reused rather than reimplemented:** the profile KUDOS feed calls the same
+`utils/kudos/board-feed-cursor.ts` keyset pagination, the same `board-kudo-mapper.ts` row mapper, and
+the same `signed-image-urls.ts` server-side URL signing the Live Board uses — `utils/profile/profile-feed.ts`
+only decides *which view* to query (`kudos_feed` filtered by `recipient_id` for Received,
+`own_sent_kudos_feed` unfiltered for Sent, since the view's own `where` is the filter) and hydrates
+both through the identical pipeline. The Hero/hoa-thị badge math is the same pure `board-hero-tier.ts`
+helpers the board card uses, so a person's tier can never disagree between `/kudos` and `/profile`.
+
+**Malformed/unknown `?id` is a 404, not a 500 or a silently-wrong page.**
+`utils/profile/profile-target.ts` matches `?id` against a strict UUID pattern before any query — an
+unvalidated value reaching a Postgres `uuid` column raises `22P02`, and the honest answer to a
+malformed id is 404, not an error surfaced to the reader. A self `?id` canonicalizes to the self view
+(rather than rendering the write-bar/no-stats face of your own profile), and an array value
+(`?id=a&id=b`) is refused outright rather than having its first element silently picked.
+
 ## Related docs
 
 - `docs/features/login.md` — routes, env vars, local setup, Google-only auth design (login screen
@@ -693,4 +771,7 @@ files** (was 383/21 before this feature) — see "Test infrastructure" near the 
 - `docs/features/kudos.md` — the "Viết Kudo" modal (write path) and the Kudos Live Board (read path,
   added 2026-07-31): entry points, fields, screen sections, local setup (including seeding a demo
   Sunner roster and the board's own dev seed), evidence scripts, and open questions for the design
-  owner.
+  owner. Cross-references the Profile page as a second consumer of `profile_kudos_stats` and of the
+  new `own_sent_kudos_feed` view documented above; the Profile page itself has no standalone
+  `docs/features/*.md` entry — it introduces no new env var or setup story beyond what `kudos.md`
+  already covers, consistent with how the Awards page was handled (see that changelog entry).

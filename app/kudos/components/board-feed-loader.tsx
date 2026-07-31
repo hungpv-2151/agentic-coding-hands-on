@@ -1,13 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { BoardFilters, BoardKudo } from "@/types/kudos-board";
-import { loadMoreBoardFeed } from "../actions";
+import type { BoardFeedPage, BoardKudo } from "@/types/kudos-board";
 
 interface BoardFeedLoaderProps {
   initialItems: BoardKudo[];
   initialCursor: string | null;
-  filters: BoardFilters;
+  /**
+   * Fetch the page after `cursor`.
+   *
+   * WHERE the pages come from is the caller's business, not this component's. The
+   * board passes its filters through a closure over `loadMoreBoardFeed`; the profile
+   * page passes a direction and a profile id through its own Server Action. Both get
+   * the same infinite scroll — the alternative was a second loader that would drift
+   * from this one on the details that took two attempts to get right (the
+   * double-fire guard, the dedupe, the deliberate non-reset on refresh).
+   */
+  loadPage: (cursor: string) => Promise<BoardFeedPage>;
   /** The viewer's own heart actions, overlaid onto pages fetched after mount. */
   heartOverrides: Record<string, { hearted: boolean; count: number }>;
   renderFeed: (kudos: BoardKudo[]) => React.ReactNode;
@@ -36,7 +45,7 @@ interface BoardFeedLoaderProps {
 export function BoardFeedLoader({
   initialItems,
   initialCursor,
-  filters,
+  loadPage,
   heartOverrides,
   renderFeed,
   loadingLabel,
@@ -55,6 +64,17 @@ export function BoardFeedLoader({
     cursorRef.current = cursor;
   }, [cursor]);
 
+  // `loadPage` too, and for a sharper reason than tidiness: callers pass an inline
+  // arrow closing over their filters or direction, so its identity changes on every
+  // parent render. As a `loadMore` dependency that would re-create the callback,
+  // re-run the observer effect and re-observe a sentinel that is already on screen —
+  // firing a fetch per render. The ref keeps `loadMore` stable for the effect while
+  // still calling the newest closure.
+  const loadPageRef = useRef(loadPage);
+  useEffect(() => {
+    loadPageRef.current = loadPage;
+  }, [loadPage]);
+
   const loadMore = useCallback(async () => {
     // Guarded against a double fire: IntersectionObserver can deliver two entries
     // for one scroll, and React 19 may invoke the callback again before state has
@@ -65,7 +85,7 @@ export function BoardFeedLoader({
     setLoading(true);
 
     try {
-      const page = await loadMoreBoardFeed(filters, cursorRef.current);
+      const page = await loadPageRef.current(cursorRef.current);
       setExtraPages((prev) => {
         // Dedupe by id. Keyset paging should not overlap, but a realtime refresh
         // racing a scroll can re-serve a card, and a duplicate React key is a
@@ -82,7 +102,7 @@ export function BoardFeedLoader({
       loadingRef.current = false;
       setLoading(false);
     }
-  }, [filters]);
+  }, []);
 
   useEffect(() => {
     const node = sentinel.current;

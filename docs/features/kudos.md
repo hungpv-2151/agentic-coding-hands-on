@@ -222,7 +222,13 @@ missing rows.
   `kudos_feed` must be a definer view, GRANT-vs-RLS and the column-level grants, storage, the
   Server Actions boundary, the `submit_kudo` RPC, the roster identity model, the login domain
   restriction, and (→ "Kudos Live Board") the `anon` read grants, the four side doors that still
-  keep anonymity closed, the masked-broadcast realtime design, hearts, and keyset pagination.
+  keep anonymity closed, the masked-broadcast realtime design, hearts, and keyset pagination. See
+  also (→ "Profile page", added 2026-07-31) `public.own_sent_kudos_feed` — a second definer view,
+  column-identical to `kudos_feed`, that answers a Sunner's own Sent list without the masking that
+  makes `kudos_feed` unusable for that query — and the `/profile` page's read of
+  `profile_kudos_stats` for a viewed Sunner's Hero tier and hoa-thị stars. `/profile` has no
+  standalone entry in this doc: it introduces no env var or setup step beyond what this page already
+  covers, only new consumers of the schema documented here.
 - `docs/features/login.md` — the login screen's own write-up, including the domain restriction.
 - `docs/project-changelog.md` — 2026-07-30 entries (the compose modal, then the same-day
   recipient-search/login-domain fix) and the 2026-07-31 entry (the Kudos Live Board).
