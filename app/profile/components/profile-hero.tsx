@@ -165,8 +165,16 @@ export function ProfileHero({ fullName, department, avatarUrl, heroTier, hoaThi 
               </span>
             )}
             {heroTier && <HeroBadge slug={heroTier} alt={heroTier} />}
-            {/* mm:362:5060 (Ellipse 70) */}
-            <span className="h-1 w-1 shrink-0 rounded-full bg-[#999999] opacity-40" />
+            {/*
+              mm:362:5060 (Ellipse 70) — a SEPARATOR, so it only earns its place when
+              there is something on both sides of it. `hoaThi` is 0 until 10 Kudos
+              received and `heroTier` is null until the first sender, so rendering it
+              unconditionally left a dangling "CTO ·" on every brand-new Sunner's
+              profile — the state every account is in on the day it is created.
+            */}
+            {hoaThi > 0 && (department || heroTier) && (
+              <span className="h-1 w-1 shrink-0 rounded-full bg-[#999999] opacity-40" />
+            )}
             <HoaThiStars count={hoaThi} />
           </div>
         </div>
