@@ -138,6 +138,88 @@ export interface HomeMessages {
   rules: RulesPanelContent;
 }
 
+/**
+ * Copy for the Kudos Live Board (`/kudos`, MoMorph screen `MaZUn5xHXZ`).
+ *
+ * A separate bundle from `KudosMessages` above: that one is the compose modal, this
+ * one is the board. They are different surfaces with different vocabularies, and
+ * merging them would have meant editing the shipped modal bundle to add board copy.
+ *
+ * Vietnamese is the source of truth — the strings are transcribed from the design's
+ * own wording, and English is the translation.
+ */
+export interface KudosBoardMessages {
+  hero: {
+    title: string;
+    /** The pill that opens the compose modal (spec A.1). */
+    writePlaceholder: string;
+    searchPlaceholder: string;
+  };
+  /** "Sun* Annual Awards 2025" — the small line above every section heading. */
+  eyebrow: string;
+  filters: {
+    hashtag: string;
+    department: string;
+    clear: string;
+  };
+  highlight: {
+    title: string;
+    empty: string;
+    previous: string;
+    next: string;
+  };
+  spotlight: {
+    title: string;
+    /** Follows the count, e.g. "388 KUDOS". */
+    totalSuffix: string;
+    searchPlaceholder: string;
+    loading: string;
+    empty: string;
+    panZoom: string;
+    receivedAt: string;
+    /** Carries a `{count}` placeholder. */
+    truncated: string;
+  };
+  allKudos: {
+    title: string;
+    empty: string;
+    loadingMore: string;
+    endOfFeed: string;
+  };
+  card: {
+    copyLink: string;
+    copiedToast: string;
+    copyFailedToast: string;
+    /** Accessible label on the toast's close control. */
+    dismissToast: string;
+    viewDetail: string;
+    /** Shown in place of a masked sender's name. */
+    anonymous: string;
+    heartAriaLabel: string;
+    unheartAriaLabel: string;
+    ownKudosToast: string;
+    signInToHeartToast: string;
+    heartFailedToast: string;
+    /** The three-tier hoa-thị explanation from spec B.3.2. */
+    hoaThiTooltip: string;
+  };
+  sidebar: {
+    kudosReceived: string;
+    kudosSent: string;
+    heartsReceived: string;
+    secretBoxesOpened: string;
+    secretBoxesUnopened: string;
+    openSecretBox: string;
+    leaderboardTitle: string;
+    leaderboardEmpty: string;
+  };
+  live: {
+    /** Carries a `{count}` placeholder. */
+    newKudos: string;
+    refresh: string;
+  };
+}
+
 /** String table for the `/awards` page ("Hệ thống giải thưởng SAA 2025"). */
 export interface AwardsMessages {
   /** Small muted line above the heading, e.g. "Sun* Annual Awards 2025". */

@@ -1,0 +1,63 @@
+{
+  "hero": {
+    "title": "A place to recognise and say thank you",
+    "writePlaceholder": "Who would you like to thank and recognise today?",
+    "searchPlaceholder": "Search for a Sunner"
+  },
+  "eyebrow": "Sun* Annual Awards 2025",
+  "filters": {
+    "hashtag": "Hashtag",
+    "department": "Department",
+    "clear": "Clear"
+  },
+  "highlight": {
+    "title": "HIGHLIGHT KUDOS",
+    "empty": "No Kudos yet.",
+    "previous": "Previous Kudo",
+    "next": "Next Kudo"
+  },
+  "spotlight": {
+    "title": "SPOTLIGHT BOARD",
+    "totalSuffix": "KUDOS",
+    "searchPlaceholder": "Search",
+    "loading": "Loading the Spotlight board…",
+    "empty": "No Kudos yet.",
+    "panZoom": "Pan/Zoom",
+    "receivedAt": "Received a Kudo at",
+    "truncated": "Showing the {count} most recognised Sunners."
+  },
+  "allKudos": {
+    "title": "ALL KUDOS",
+    "empty": "No Kudos yet.",
+    "loadingMore": "Loading more…",
+    "endOfFeed": "You have reached the end."
+  },
+  "card": {
+    "copyLink": "Copy Link",
+    "copiedToast": "Link copied — ready to share!",
+    "copyFailedToast": "Could not copy the link. Please try again.",
+    "dismissToast": "Dismiss notification",
+    "viewDetail": "View details",
+    "anonymous": "Someone anonymous",
+    "heartAriaLabel": "Give this Kudo a heart",
+    "unheartAriaLabel": "Take back your heart",
+    "ownKudosToast": "You cannot heart your own Kudo.",
+    "signInToHeartToast": "Sign in to give a heart.",
+    "heartFailedToast": "Could not give a heart. Please try again.",
+    "hoaThiTooltip": "1 star: this Sunner has received 10 Kudos and is starting to spread warmth to everyone around them. 2 stars: this Sunner has received 20 Kudos and has proven their influence through positive actions every day. 3 stars: this Sunner has received 50 Kudos and has become a model of recognition, sharing and the Sun* spirit."
+  },
+  "sidebar": {
+    "kudosReceived": "Kudos you have received:",
+    "kudosSent": "Kudos you have sent:",
+    "heartsReceived": "Hearts you have received:",
+    "secretBoxesOpened": "Secret Boxes you have opened:",
+    "secretBoxesUnopened": "Secret Boxes still unopened:",
+    "openSecretBox": "Open Secret Box",
+    "leaderboardTitle": "10 SUNNERS WHO RECEIVED A GIFT MOST RECENTLY",
+    "leaderboardEmpty": "No data yet"
+  },
+  "live": {
+    "newKudos": "{count} new Kudos",
+    "refresh": "Show them"
+  }
+}

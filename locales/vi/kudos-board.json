@@ -1,0 +1,63 @@
+{
+  "hero": {
+    "title": "Hệ thống ghi nhận và cảm ơn",
+    "writePlaceholder": "Hôm nay, bạn muốn gửi lời cảm ơn và ghi nhận đến ai?",
+    "searchPlaceholder": "Tìm kiếm profile Sunner"
+  },
+  "eyebrow": "Sun* Annual Awards 2025",
+  "filters": {
+    "hashtag": "Hashtag",
+    "department": "Phòng ban",
+    "clear": "Bỏ chọn"
+  },
+  "highlight": {
+    "title": "HIGHLIGHT KUDOS",
+    "empty": "Hiện tại chưa có Kudos nào.",
+    "previous": "Kudos trước",
+    "next": "Kudos tiếp theo"
+  },
+  "spotlight": {
+    "title": "SPOTLIGHT BOARD",
+    "totalSuffix": "KUDOS",
+    "searchPlaceholder": "Tìm kiếm",
+    "loading": "Đang tải bảng Spotlight…",
+    "empty": "Hiện tại chưa có Kudos nào.",
+    "panZoom": "Pan/Zoom",
+    "receivedAt": "Nhận Kudos lúc",
+    "truncated": "Đang hiển thị {count} Sunner được ghi nhận nhiều nhất."
+  },
+  "allKudos": {
+    "title": "ALL KUDOS",
+    "empty": "Hiện tại chưa có Kudos nào.",
+    "loadingMore": "Đang tải thêm…",
+    "endOfFeed": "Bạn đã xem hết tất cả Kudos."
+  },
+  "card": {
+    "copyLink": "Copy Link",
+    "copiedToast": "Link copied — ready to share!",
+    "copyFailedToast": "Không thể sao chép link. Hãy thử lại.",
+    "dismissToast": "Đóng thông báo",
+    "viewDetail": "Xem chi tiết",
+    "anonymous": "Một người ẩn danh",
+    "heartAriaLabel": "Thả tim cho Kudos này",
+    "unheartAriaLabel": "Bỏ thả tim",
+    "ownKudosToast": "Bạn không thể thả tim cho Kudos của chính mình.",
+    "signInToHeartToast": "Đăng nhập để thả tim.",
+    "heartFailedToast": "Không thể thả tim. Hãy thử lại.",
+    "hoaThiTooltip": "1 hoa thị: Sunner đã nhận được 10 Kudos và bắt đầu lan tỏa năng lượng ấm áp đến mọi người xung quanh. 2 hoa thị: Sunner đã nhận được 20 Kudos và chứng minh sức ảnh hưởng của mình qua những hành động lan tỏa tích cực mỗi ngày. 3 hoa thị: Sunner đã nhận được 50 Kudos và trở thành hình mẫu của sự công nhận, sẻ chia và lan tỏa tinh thần Sun*."
+  },
+  "sidebar": {
+    "kudosReceived": "Số Kudos bạn nhận được:",
+    "kudosSent": "Số Kudos bạn đã gửi:",
+    "heartsReceived": "Số tim bạn nhận được:",
+    "secretBoxesOpened": "Số Secret Box bạn đã mở:",
+    "secretBoxesUnopened": "Số Secret Box chưa mở:",
+    "openSecretBox": "Mở Secret Box",
+    "leaderboardTitle": "10 SUNNER NHẬN QUÀ MỚI NHẤT",
+    "leaderboardEmpty": "Chưa có dữ liệu"
+  },
+  "live": {
+    "newKudos": "{count} Kudos mới",
+    "refresh": "Xem ngay"
+  }
+}
