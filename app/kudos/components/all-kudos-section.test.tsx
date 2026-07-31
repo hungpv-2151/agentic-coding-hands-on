@@ -271,6 +271,59 @@ describe("AllKudosSection", () => {
       const title = container.querySelector("header h2");
       expect(title?.textContent).toBe("ALL KUDOS");
     });
+
+    it("skips the header entirely when both eyebrow and title are omitted (profile page use case)", () => {
+      const { container } = render(
+        <AllKudosSection
+          kudos={[]}
+          emptyLabel="Hiện tại chưa có Kudos nào."
+          hoaThiTooltip="10 / 20 / 50"
+          onHeartToggle={vi.fn()}
+          onCopyLink={vi.fn()}
+          onHashtagClick={vi.fn()}
+          onImageOpen={vi.fn()}
+        />,
+      );
+
+      const header = container.querySelector("header");
+      expect(header).not.toBeInTheDocument();
+    });
+
+    it("renders header when only eyebrow is provided", () => {
+      const { container } = render(
+        <AllKudosSection
+          eyebrow="Sun* Annual Awards 2025"
+          kudos={[]}
+          emptyLabel="Hiện tại chưa có Kudos nào."
+          hoaThiTooltip="10 / 20 / 50"
+          onHeartToggle={vi.fn()}
+          onCopyLink={vi.fn()}
+          onHashtagClick={vi.fn()}
+          onImageOpen={vi.fn()}
+        />,
+      );
+
+      const header = container.querySelector("header");
+      expect(header).toBeInTheDocument();
+    });
+
+    it("renders header when only title is provided", () => {
+      const { container } = render(
+        <AllKudosSection
+          title="ALL KUDOS"
+          kudos={[]}
+          emptyLabel="Hiện tại chưa có Kudos nào."
+          hoaThiTooltip="10 / 20 / 50"
+          onHeartToggle={vi.fn()}
+          onCopyLink={vi.fn()}
+          onHashtagClick={vi.fn()}
+          onImageOpen={vi.fn()}
+        />,
+      );
+
+      const header = container.querySelector("header");
+      expect(header).toBeInTheDocument();
+    });
   });
 
   describe("card pass-through", () => {

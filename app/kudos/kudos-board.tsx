@@ -20,6 +20,7 @@ import { SpotlightSection } from "./components/spotlight-section";
 import { AllKudosSection } from "./components/all-kudos-section";
 import { BoardSidebar } from "./components/board-sidebar";
 import { BoardFeedLoader } from "./components/board-feed-loader";
+import { loadMoreBoardFeed } from "./actions";
 import { useBoardInteractions } from "./use-board-interactions";
 
 /**
@@ -131,7 +132,10 @@ export function KudosBoard({
             key={`${filters.hashtag ?? ""}|${filters.department ?? ""}`}
             initialItems={board.applyHearts(initialFeed)}
             initialCursor={initialCursor}
-            filters={filters}
+            // The loader pages; the filters belong to the board. Closing over them
+            // here means every page goes through the same `getBoardFeed` the initial
+            // server render used — same masking, same signing, same ordering.
+            loadPage={(cursor) => loadMoreBoardFeed(filters, cursor)}
             heartOverrides={board.heartOverrides}
             loadingLabel={t.allKudos.loadingMore}
             endLabel={t.allKudos.endOfFeed}

@@ -4,10 +4,16 @@ import type { BoardKudo } from "@/types/kudos-board";
 import { KudoPostCard } from "./kudo-post-card";
 
 export interface AllKudosSectionProps {
-  /** "Sun* Annual Awards 2025" — spec C.1. */
-  eyebrow: string;
+  /**
+   * "Sun* Annual Awards 2025" — spec C.1. Omit, with `title`, to render the card
+   * list with NO header: the profile page heads its own KUDOS section with
+   * `ProfileKudosHeader` (which also carries the direction dropdown), so a second
+   * header here would be a duplicate. Passing empty strings instead would emit an
+   * empty `<h2>` and a stray divider.
+   */
+  eyebrow?: string;
   /** "ALL KUDOS" — spec C.1. */
-  title: string;
+  title?: string;
   kudos: BoardKudo[];
   /** "Hiện tại chưa có Kudos nào." (TC 926d92a5). */
   emptyLabel: string;
@@ -38,15 +44,17 @@ export function AllKudosSection({
 }: AllKudosSectionProps) {
   return (
     <section className="flex w-full flex-col gap-4">
-      {/* mm:2940:14221 */}
-      <header className="flex w-full flex-col gap-4">
-        {/* mm:2940:14222 */}
-        <p className="text-2xl font-bold leading-8 text-white">{eyebrow}</p>
-        {/* mm:2940:14223 */}
-        <div className="h-px w-full bg-divider" />
-        {/* mm:2940:14224 */}
-        <h2 className="text-[57px] font-bold leading-[64px] tracking-[-0.25px] text-gold">{title}</h2>
-      </header>
+      {/* mm:2940:14221 — absent on the profile page, which heads its own section. */}
+      {(eyebrow || title) && (
+        <header className="flex w-full flex-col gap-4">
+          {/* mm:2940:14222 */}
+          <p className="text-2xl font-bold leading-8 text-white">{eyebrow}</p>
+          {/* mm:2940:14223 */}
+          <div className="h-px w-full bg-divider" />
+          {/* mm:2940:14224 */}
+          <h2 className="text-[57px] font-bold leading-[64px] tracking-[-0.25px] text-gold">{title}</h2>
+        </header>
+      )}
 
       {/* mm:2940:13482 */}
       <div className="flex w-full flex-col gap-6">
