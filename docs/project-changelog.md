@@ -2,6 +2,89 @@
 
 All notable changes to this project are recorded here, most recent first.
 
+## 2026-07-31
+
+### feat: Kudos Live Board (`/kudos`)
+
+Branch: `feat/kudos-live-board` (pending commit)
+
+- New "Sun* Kudos - Live board" (MoMorph screenId `MaZUn5xHXZ`, Figma node `2940:13431`) replaces the
+  `ComingSoon` stub at `/kudos`. **Public to read, signed-in to interact**, VN default with EN
+  available. Five sections: hero + write bar (reuses `KudoModalContainer` unchanged) + Sunner search;
+  a HIGHLIGHT KUDOS carousel of the 5 most-hearted Kudos with hashtag/department filters that narrow
+  the whole page; an interactive SPOTLIGHT word cloud (d3-cloud, pan/zoom); an infinite-scroll ALL
+  KUDOS feed; a personal stats sidebar. `/kudos/[id]` (Kudo detail) ships as the new `ComingSoon`
+  stub, keeping card/Spotlight links honest.
+- **`anon` was granted read access it never had.** The Viết Kudo plan's stance was "signed-out
+  visitors get nothing"; this plan reverses that for the board on a locked decision (MoMorph test
+  case `71b3ef43`) — the board is meant to run signed-out on a screen at the event. New migration
+  `20260731105000_grant_public_kudos_board_reads.sql` grants `anon` select on the masked
+  `kudos_feed`/`profile_kudos_stats` views plus `departments`/`kudo_hashtags`, and column-scoped
+  grants on `hashtags` (never `created_by`) and `profiles` (never `email`/`user_id`).
+- **Anonymity re-verified against a public reader, not just a signed-in one.** Four side doors stay
+  closed: `kudos` (author-only RLS, unchanged), `kudo_images` (author-only, unchanged),
+  `hashtags.created_by` (withheld by column grant), `storage.objects.owner` (owner-only, unchanged) —
+  plus a new one, `kudo_hearts.weight` (withheld — it would leak the admin special-day calendar by
+  inference). The rewritten `kudos_feed` (now 21 columns) masks every sender field together —
+  name, avatar, department, and both reputation counters — because a small department plus an exact
+  Kudos count fingerprints a "masked" sender on its own.
+- **Realtime uses a masked broadcast, not `postgres_changes` on `kudos`.** That table's author-only
+  RLS makes a plain subscription useless, and widening it would stream `sender_id` for every
+  anonymous Kudo to every browser. A new trigger (`20260731105100_broadcast_new_kudos.sql`) calls
+  `realtime.send()` with only `{ kudoId }`; the client re-fetches through `kudos_feed`. Heart-count
+  changes use plain `postgres_changes` on `kudo_hearts` instead — safe, since a heart row names the
+  hearter, not the sender.
+- **Image paths never reach a client.** `utils/kudos/signed-image-urls.ts` (`server-only`) reads
+  paths from `kudo_images` and signs them with the service-role client in one module; `kudos_feed`
+  exposes `image_count` only.
+- New tables/views: `departments` (~50-code catalog, FK'd from `profiles.department`, previously
+  free text), `kudo_hearts` (composite PK — one heart per user per Kudo — with a frozen `weight`
+  column so un-hearting claws back exactly what was credited), `heart_special_days` (admin config, no
+  client grants), `profile_kudos_stats` (definer view), and the extended `kudos_feed`. Two
+  deliberately different reputation scales render on the same card: Hero badge tiers key on
+  **distinct senders** (1-4/5-9/10-20/>20), hoa-thị stars key on **total Kudos received** (10/20/50,
+  spec B.3.2) — `utils/kudos/board-hero-tier.ts`.
+- **Keyset pagination** (`utils/kudos/board-feed-cursor.ts`), not offset — a live feed shifts every
+  offset as Kudos arrive mid-scroll.
+- **Deferred on purpose:** Secret Box, prize grants, rank-up tracking, and the "Mở quà" dialog have no
+  data model or design — the sidebar renders those rows as `0` with the button visibly disabled. The
+  second sidebar leaderboard the spec names is not built (the design shows one list). All locked
+  decisions, not oversights — see `clarifications.md`.
+- **Three bugs found and fixed during tempering:** a hydration mismatch on every highlight card
+  (`bodyHtml` was rendered inside a `<p>`; Tiptap output already contains one, and a nested `<p>` is
+  invalid HTML — fixed to a `<div>`); a HIGH-severity carousel crash where a stale `currentIndex`
+  survived a filter change and indexed past the shortened `items` array (fixed by clamping during
+  render, two regression tests added, confirmed to fail without the fix); a MEDIUM wheel-zoom no-op
+  where `preventDefault()` inside a React `onWheel` handler was silently ignored because React
+  registers that listener `{ passive: true }` (fixed with a native `{ passive: false }` listener,
+  re-verified by dispatching a real wheel event).
+- 9 migrations apply cleanly from scratch, with and without `SUPABASE_EXTRA_SEEDS`; `npm run lint`
+  and `npx tsc --noEmit` clean. 584 tests passing across 37 files (was 383/21). New evidence:
+  `evidence/verify-anon-read-masking.sql` (13 assertions) and `evidence/verify-heart-clawback.sql` (7
+  assertions, run as the `authenticated` role) — both re-run live during review, not re-trusted from
+  the plan. Signed-out board browser-verified at 1440px, 0 console errors.
+
+**Impact:** widens the public read surface for the first time in this repo — `anon` now reads Kudos,
+profiles (display columns only), and hashtags, none of which it could before. No route or gate
+change (`/kudos` was already in `PUBLIC_ROUTES`, just rendering a stub); the widening is entirely at
+the database grant layer. The compose modal, its schema, and its write-side RLS are unchanged.
+
+**Known limitations:** Secret Box/prizes/rank-up and the second leaderboard remain unbuilt (see
+above); Kudo detail (`/kudos/[id]`) is still a stub; signed-in UI (heart toggle, real sidebar
+numbers, the write bar's actual submit) was not browser-verified — this project is Google OAuth-only
+with no scriptable local sign-in — and is instead proven at the RLS layer by
+`verify-heart-clawback.sql` running as `authenticated`.
+
+**Docs:** `docs/system-architecture.md` updated — intro paragraph, Components table (new Kudos Live
+Board row, Public stubs row repointed to `/kudos/[id]`), Test infrastructure total (584/37), and a
+new "Kudos Live Board" subsection under "Data layer" covering the `anon` grants, the four
+(now five) anonymity side doors, the masked-broadcast realtime design, departments/hearts/the two
+reputation scales, signed image URLs, keyset pagination, deferred scope, and the three tempering
+bugs. `docs/features/kudos.md` updated — retitled to cover both the compose modal and the board, new
+"The Kudos Live Board" section (sections, reputation display, anonymity, deferred scope), local setup
+extended with the board's dev seed (`zz-kudos-live-board.sql`) and seed-order note, evidence scripts
+extended with the two new SQL scripts, "what was not verified" extended to the board.
+
 ## 2026-07-30 (later)
 
 ### fix: profiles identity model + login domain restriction

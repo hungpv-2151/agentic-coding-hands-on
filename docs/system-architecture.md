@@ -4,12 +4,14 @@
 
 This doc focuses on the auth flow shipped on `feat/login-page-supabase`, the pre-launch countdown
 gate layered on top of it, the public SAA 2025 homepage (`feat/homepage-saa`) that the gate now
-opens onto, the awards page (`feat/awards-page`) the homepage's award grid deep-links into, and the
+opens onto, the awards page (`feat/awards-page`) the homepage's award grid deep-links into, the
 "Viết Kudo" modal (`feat/viet-kudo-modal`) — this repo's first database layer, see "Data layer"
-below (updated again 2026-07-30 for the identity-model fix and the login domain restriction). For
-the feature-level write-up of the login screen (routes, env setup, local run steps) see
-`docs/features/login.md`; for the Kudos modal (fields, setup, evidence scripts) see
-`docs/features/kudos.md`.
+below (updated again 2026-07-30 for the identity-model fix and the login domain restriction) — and
+the Kudos Live Board (`feat/kudos-live-board`, added 2026-07-31), which turns `/kudos` from a
+`ComingSoon` stub into the first read path over that same anonymity-critical schema — see "Data
+layer" → "Kudos Live Board" below. For the feature-level write-up of the login screen (routes, env
+setup, local run steps) see `docs/features/login.md`; for the Kudos modal and board (fields, setup,
+evidence scripts) see `docs/features/kudos.md`.
 
 ## Next.js 16 note: `proxy.ts`, not `middleware.ts`
 
@@ -52,8 +54,13 @@ block — component/a11y tests (`kudo-modal.test.tsx`, `kudo-modal-a11y.test.tsx
 suites for HTML sanitization and input validation (`utils/kudos/sanitize-kudo-html.test.ts`,
 `utils/kudos/validate-kudo-input.test.ts`) among them — plus two new shims, see "Data layer" below.
 The 2026-07-30 identity-model/login-domain fix (see "Data layer" → "Roster identity model") added
-`utils/auth/sunner-domain.test.ts` and coverage for the callback's domain rejection path. Current
-total: **383 tests across 21 files** (was 169/14 before the Kudo modal feature).
+`utils/auth/sunner-domain.test.ts` and coverage for the callback's domain rejection path. The Kudos
+Live Board (2026-07-31) added the next block — one suite per component/hook under
+`app/kudos/components/*.test.tsx` and `utils/kudos/*.test.ts` (feed cursor, hero-tier thresholds,
+signed-image-urls, board-realtime), plus two regression tests for the highlight-carousel crash (see
+"Data layer" → "Kudos Live Board" → "Bugs found and fixed" below), added specifically to fail
+without that fix and confirmed to do so. Current total: **584 tests across 37 files** (was 383/21
+before the Kudos Live Board).
 
 ## Components
 
@@ -72,7 +79,8 @@ total: **383 tests across 21 files** (was 169/14 before the Kudo modal feature).
 | Ceremony countdown | `app/(home)/hero-countdown.tsx` | Client component; ticks every second toward `NEXT_PUBLIC_EVENT_AT` (epoch ms passed from the server); holds at `00:00:00` and hides once passed. |
 | Toast | `components/toast.tsx` (+ `app/(home)/components/auth-error-toast.tsx`), added 2026-07-30 | First toast in this repo. `Toast` is a single transient message (no queue/store — a second caller mounts a second instance): `role="alert"`/`aria-live="assertive"` for the error tone, 8s auto-dismiss paused on hover/focus, always-visible close button. `AuthErrorToast` is the one consumer today — mounted by `app/(home)/page.tsx` only when `searchParams` (now a Promise, per Next 16) carries `?auth_error=domain`, explaining a login rejected for being outside `@sun-asterisk.com`. Strips the query param via `history.replaceState` on mount so a refresh doesn't re-fire it. |
 | Awards page | `app/awards/page.tsx` + `app/awards/components/*` | Public "Hệ thống giải thưởng SAA 2025" page (MoMorph screenId `zFYDgyj_pD`, Figma node `313:8436`), added 2026-07-29, replacing the prior `ComingSoon` stub. Async Server Component: `SiteHeader` → `AwardsHero` → sticky `AwardCategoryNav` (Client Component, scroll-spy) + six `AwardCardDetail` cards → shared `KudosSection` → `SiteFooter`. Bilingual via `getAwardsMessages()`. See "Awards page" under Homepage below for the load-bearing anchor contract and scroll mechanics. |
-| Public stubs | `app/kudos/page.tsx` | "Coming soon" placeholder (`app/coming-soon.tsx`) linked from the homepage nav/CTAs/cards. Public route, no auth check. (`app/awards/page.tsx` was the other stub here until 2026-07-29 — see the Awards page row above.) |
+| Kudos Live Board | `app/kudos/page.tsx` + `app/kudos/kudos-board.tsx` + `app/kudos/components/*` | Public "Sun* Kudos - Live board" (MoMorph screenId `MaZUn5xHXZ`, Figma node `2940:13431`), added 2026-07-31, **replacing the prior `ComingSoon` stub** — `app/kudos/[id]/page.tsx` (Kudo detail) is the new stub instead, see the Public stubs row below. Public to read, signed-in to interact. `app/kudos/page.tsx` is an async Server Component; `kudos-board.tsx` (client, split into `use-board-interactions.ts` to hold the 200-line rule) composes: `board-hero.tsx` + `sunner-search.tsx` (hero, write bar reusing the existing `KudoModalContainer` unchanged, Sunner search); `highlight-*.tsx` + `board-filter-dropdown.tsx` (the 5-most-hearted carousel with hashtag/department filters); `spotlight-*.tsx` (d3-cloud word cloud, split into `use-spotlight-layout.ts` + `use-canvas-pan-zoom.ts`); `kudo-post-*.tsx` + `kudo-image-gallery.tsx` + `hero-badge.tsx` (infinite-scroll feed); `board-sidebar*.tsx` + `leaderboard-list.tsx` (personal stats). Full schema/anonymity/realtime write-up: "Data layer" → "Kudos Live Board" below. |
+| Public stubs | `app/kudos/[id]/page.tsx` | "Coming soon" placeholder (`app/coming-soon.tsx`) — Kudo detail page, out of scope for the Live Board. `app/kudos/page.tsx` was the stub here until 2026-07-31 — see the Kudos Live Board row above. (`app/awards/page.tsx` was the other stub here until 2026-07-29 — see the Awards page row above.) |
 | Auth-guarded stub | `app/profile/page.tsx` | "Coming soon" placeholder opened from the account menu. Re-checks `auth.getUser()` server-side (defense in depth beyond `proxy.ts`), redirects to `/login` if no session. |
 | Protected page | `app/todo/page.tsx` + `app/todo/actions.ts` | Re-checks `auth.getUser()` server-side (defense in depth beyond `proxy.ts`) and exposes `logout`. No longer the post-login destination (see Route guard details), but still reachable directly by a signed-in user. |
 | Launch gate helpers | `utils/launch.ts` | Pure `getLaunchStatus()` / `getLaunchAt()` — resolves `"unset" \| "before" \| "after"` from `NEXT_PUBLIC_LAUNCH_AT` (site-open instant). `getEventAt()` resolves the separate `NEXT_PUBLIC_EVENT_AT` (homepage ceremony instant) — see "Site-open gate vs. homepage ceremony countdown" below. `POST_LAUNCH_PATH` (where the gate sends everyone once open) is now `"/"`. Shared by `proxy.ts`, `app/prelaunch/page.tsx`, and `app/(home)/page.tsx`; no shared mutable state. Moved from `lib/launch.ts`. |
@@ -280,10 +288,12 @@ homepage is still ticking down to a later `EVENT_AT`.
   `account-menu.tsx` sign-in/profile/logout state) — the homepage itself needs no auth check to
   render, since it's a public route. As of 2026-07-29 the call is wrapped in `try/catch` (matching
   `/awards`, see below) so a Supabase outage can't 500 this page either.
-- `app/kudos/page.tsx` is a public "coming soon" stub (shared `app/coming-soon.tsx`) linked from the
-  homepage's nav, CTAs, and kudos section. `app/profile/page.tsx` is the same stub but auth-guarded
-  (redirects to `/login` if signed out), opened from the account menu. `app/awards/page.tsx` was the
-  third stub here until 2026-07-29 — see "Awards page" below.
+- `app/kudos/page.tsx` was a public "coming soon" stub (shared `app/coming-soon.tsx`) linked from the
+  homepage's nav, CTAs, and kudos section until 2026-07-31, when it became the Kudos Live Board — see
+  "Components" above and "Data layer" → "Kudos Live Board" below; `app/kudos/[id]/page.tsx` is the
+  stub now. `app/profile/page.tsx` is still the stub pattern, auth-guarded (redirects to `/login` if
+  signed out), opened from the account menu. `app/awards/page.tsx` was the third stub here until
+  2026-07-29 — see "Awards page" below.
 
 ### Awards page (`app/awards/*`, added 2026-07-29)
 
@@ -563,6 +573,116 @@ the same `vitest.config.ts` `include`. Two new shims support the Kudos test suit
   from its `next/navigation` mock, so specs can assert where a component navigated — e.g. the Kudo
   trigger sending a signed-out visitor to `/login`.
 
+### Kudos Live Board (`/kudos`, added 2026-07-31)
+
+**This is the first read path over the anonymity-critical schema above** — everything in "The
+anonymity model", "GRANT vs RLS", and "Storage" was written for a world where only an author could
+read their own Kudo. Five new migrations
+(`20260731104700_create_departments_catalog.sql` through
+`20260731105100_broadcast_new_kudos.sql`, 9 total with the four from the modal) build a real
+public-read surface on top of that without reopening what those sections closed.
+
+**`anon` was deliberately granted read access it never had before.** The Viết Kudo plan's stance was
+"signed-out visitors get nothing"; this plan's locked decision (`clarifications.md`, session
+2026-07-30, MoMorph test case `71b3ef43`) reverses that for the board specifically — the board is
+meant to run on a screen at the event with nobody signed in. Migration
+`20260731105000_grant_public_kudos_board_reads.sql` grants `anon`: `select` on the masked
+`public.kudos_feed` and `public.profile_kudos_stats` (both definer views — the grant *is* the whole
+access decision, since a definer view bypasses RLS entirely); `select` on `public.departments` and
+`public.kudo_hashtags`; and two column-scoped grants — `hashtags(id, label, slug, is_official,
+created_at)` (never `created_by`) and `profiles(id, full_name, avatar_url, department, created_at)`
+(never `email`/`user_id`). The migration's own comment spells out what stays withheld and why; read
+it before touching this file.
+
+**Anonymity survives through four documented side doors**, none touched by the grant above:
+
+| Object | Access | Why it must stay this way |
+|---|---|---|
+| `public.kudos` | author-only RLS, unchanged | Carries `sender_id` unconditionally — every read still goes through `kudos_feed`. |
+| `public.kudo_images` | author-only, unchanged | `storage_path` is the key into `storage.objects.owner`; a readable path is a readable sender. |
+| `public.hashtags.created_by` | withheld by column grant | A sender who invents a tag while anonymous writes their id here; a table-wide grant would let anyone walk `kudos_feed → kudo_hashtags → hashtags.created_by` back to the masked sender. |
+| `storage.objects.owner` | owner-only, unchanged | See "Storage" above — attachments reach the client only as server-minted signed URLs. |
+| `public.kudo_hearts.weight` | withheld by column grant (new) | Would leak the admin special-day calendar by inference — see "Departments, hearts..." below. |
+
+`public.kudos_feed` (rewritten, `20260731104900_extend_kudos_feed_and_profile_stats.sql`, now 21
+columns) masks **every** sender field together in one `case when is_anonymous` per column — name,
+avatar, department, and both reputation counters (`sender_kudos_received`,
+`sender_distinct_senders`) — not just the name. A small department plus an exact Kudos count
+fingerprints a "masked" sender just as surely as a leaked name would; the view comment calls this out
+explicitly. The recipient side is never masked — a Kudo is public praise of its recipient.
+
+**Realtime uses a masked broadcast, not a `postgres_changes` subscription on `kudos`.** A
+`postgres_changes` subscription on `kudos` is a dead end two ways: the table's author-only RLS means
+other subscribers would receive nothing, and widening that RLS to make it work would stream
+`sender_id` for every anonymous Kudo to every connected browser. Instead
+`20260731105100_broadcast_new_kudos.sql` adds a trigger that calls `realtime.send()` with a payload
+of **only** `{ kudoId }`; `utils/kudos/use-board-realtime.ts` re-fetches the new row through
+`kudos_feed` on receipt, so the masking the view already does is never bypassed. Heart-count changes
+*do* use plain `postgres_changes` on `kudo_hearts` — safe, because a heart row names the *hearter*,
+not the Kudo's sender. Confirmed live (not just read): `public.kudos` is absent from the
+`supabase_realtime` publication, and `verify-anon-read-masking.sql` asserts the actual
+`realtime.messages` row for an anonymous Kudo carries no key besides `kudoId`.
+
+**Departments, hearts, and two deliberately different reputation scales.** `public.departments`
+(`20260731104700_create_departments_catalog.sql`) is a ~50-code catalog, FK'd from
+`profiles.department` (previously free text) so the Phòng ban filter has a fixed vocabulary.
+`public.kudo_hearts` (`20260731104800_create_kudo_hearts_and_special_days.sql`) has a composite
+primary key (one heart per user per Kudo), a `weight` column frozen at insert time (1 or 2, from
+`public.heart_multiplier_for_today()` reading admin-only `heart_special_days`) so un-hearting claws
+back exactly what was credited regardless of what day it's undone, and credits the Kudo's *sender*,
+not its recipient. Two Hero/reputation displays use different denominators on purpose: the Hero badge
+tiers (`utils/kudos/board-hero-tier.ts`) key on **distinct senders** (1-4/5-9/10-20/>20, per the Thể
+lệ rules panel); the hoa-thị star count keys on **total Kudos received** (10/20/50, spec B.3.2). Both
+render on the same card — this was a locked decision (clarifications.md), not an oversight that one
+should replace the other.
+
+**Image paths never reach a client, board included.** `utils/kudos/signed-image-urls.ts`
+(`server-only`) reads storage paths from `kudo_images` *and* signs them with the service-role client
+in one module — `kudos_feed` exposes `image_count` only, never `storage_path`, so there is no
+path → `storage.objects.owner` → sender walk for a future change to accidentally open. This was an
+open question in the original plan (whether `kudos_feed` should carry paths); the answer that shipped
+is no.
+
+**Keyset, not offset, pagination.** `utils/kudos/board-feed-cursor.ts` sorts by `(created_at desc, id
+desc)` and predicates on `(created_at, id) < (cursor)` rather than an `OFFSET` — a live feed that
+gains rows mid-scroll shifts every offset, which keyset pagination is immune to. `board-feed-loader`
+keys itself on the active filters (discarding stale pages on a filter change) while a realtime refresh
+does not remount it (preserving scroll position) — a deliberate difference from an earlier
+effect-based approach that tripped React's `set-state-in-effect` lint rule.
+
+**Deferred / out of scope, recorded so nobody assumes it exists:** Secret Box, prize grants, rank-up
+tracking, and the "Mở quà" dialog have no data model and no design — the sidebar renders those rows
+as `0` with the button visibly disabled. `getRecentPrizeRecipients()` returning `[]` is this
+deferral, not a stub. The second sidebar leaderboard the spec names ("10 SUNNER CÓ SỰ THĂNG HẠNG MỚI
+NHẤT") is not built — the design shows only one list, so only one ships. `/kudos/[id]` (Kudo detail)
+ships as a `ComingSoon` stub, same pattern as the other stub routes above.
+
+**Bugs found and fixed during tempering** (see `plans/260730-1211-kudos-live-board/evidence/browser-verification.md`
+and `plans/reports/reviewer-260731-1128-kudos-live-board-final-gate.md`):
+
+1. **Hydration mismatch on every highlight card** — `highlight-kudo-card.tsx` rendered `bodyHtml`
+   inside a `<p>`; Tiptap output always contains its own `<p>`, and a `<p>` nested in a `<p>` is
+   invalid HTML, so the browser's parser hoisted it out and the hydrated DOM diverged from the
+   server's. Fixed to a `<div>` (matching how `kudo-post-card.tsx` already did it).
+2. **Carousel crash on a filter change (HIGH, reviewer-found)** — `highlight-carousel.tsx` kept
+   `currentIndex` in state with nothing to reset it when a hashtag/department filter shrank `items`
+   below the current index; the card then read a field off `undefined` and threw a render-time
+   `TypeError`, taking down the board. Fixed by clamping `currentIndex` during render. Two regression
+   tests were added and confirmed to fail without the fix.
+3. **Wheel-zoom was a silent no-op (MEDIUM, reviewer-found)** — `use-canvas-pan-zoom.ts` called
+   `preventDefault()` inside a React `onWheel` handler; React registers its root `"wheel"` listener
+   `{ passive: true }`, which makes `preventDefault()` there a no-op plus a console warning. Fixed
+   with a native, ref-attached listener using `{ passive: false }`; re-verified afterward by
+   dispatching a real wheel event and confirming `wheelDefaultPrevented: true`.
+
+**Verified independently, not just read:** both evidence SQL scripts were re-run against a live local
+DB during review — `evidence/verify-anon-read-masking.sql` (13/13 assertions) and
+`evidence/verify-heart-clawback.sql` (7/7 assertions, run as the `authenticated` role with a real JWT
+claim, proving the special-day credit is frozen at heart time and clawed back exactly on withdrawal
+regardless of what day that happens). `anon`'s grants were also queried directly against
+`information_schema` rather than re-trusted from the migration. Total test count: **584 across 37
+files** (was 383/21 before this feature) — see "Test infrastructure" near the top of this doc.
+
 ## Related docs
 
 - `docs/features/login.md` — routes, env vars, local setup, Google-only auth design (login screen
@@ -570,5 +690,7 @@ the same `vitest.config.ts` `include`. Two new shims support the Kudos test suit
   post-login destination — this doc's "Auth flow" and "Route guard details" sections above are the
   current source of truth for post-login routing; `docs/features/login.md` needs a follow-up pass.
 - `docs/project-changelog.md` — dated changelog entries for this feature.
-- `docs/features/kudos.md` — the "Viết Kudo" modal: entry points, fields, local setup (including
-  seeding a demo Sunner roster), evidence scripts, and open questions for the design owner.
+- `docs/features/kudos.md` — the "Viết Kudo" modal (write path) and the Kudos Live Board (read path,
+  added 2026-07-31): entry points, fields, screen sections, local setup (including seeding a demo
+  Sunner roster and the board's own dev seed), evidence scripts, and open questions for the design
+  owner.
